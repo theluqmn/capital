@@ -13,8 +13,9 @@ func main() {
 
 	e := echo.New()
 	e.IPExtractor = echo.ExtractIPFromRealIPHeader()
-	e.GET("/", func(c *echo.Context) error {
-		return c.String(http.StatusOK, "gello world from the echo server!")
+
+	e.Any("/ping", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "pong!")
 	})
 
 	sc := echo.StartConfig{
