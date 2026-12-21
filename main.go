@@ -54,7 +54,7 @@ func registerRoutes(e *echo.Echo) {
 func main() {
 	fmt.Println("gello world!")
 
-	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("web"), "*.html"))}
+	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("web"), "*.html", "*/*.html"))}
 
 	// init database
 	db, err := services.DatabaseNew("./data/database.sqlite")

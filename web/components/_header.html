@@ -1,0 +1,28 @@
+{{define "header"}}
+<header class="w-full p-4 bg-[rgb(5,5,5)] border-b border-[rgb(25,25,25)]
+text-base items-center">
+    <div class="w-1/2 mx-auto flex flex-row justify-between items-center">
+    <div class="flex flex-row gap-16 items-center">
+        <p class="text-lg text-[rgb(100,100,100)] font-medium">[ Capital ]</p>
+
+        <div class="flex flex-row gap-8 items-center font-medium">
+            <a href="/overview" target="_self"
+            class="text-white underline">Overview</a>
+            <a href="/resources" target="_self"
+            class="text-[rgb(200,200,200)] hover:text-white duration-300">Resources</a>
+            <a href="/tasks" target="_self"
+            class="text-[rgb(200,200,200)] hover:text-white duration-300">Tasks</a>
+            <a href="/terminals" target="_self"
+            class="text-[rgb(200,200,200)] hover:text-white duration-300">Terminals</a>
+        </div>
+    </div>
+
+    <div class="flex flex-row gap-8 text-right">
+        <a href="https://github.com/theluqmn/capital" target="_self"
+        class="text-[rgb(200,200,200)] hover:text-white duration-300">Repository</a>
+        <a href="/settings" target="_self"
+        class="text-[rgb(200,200,200)] hover:text-white duration-300">Settings</a>
+    </div>
+    </div>
+</header>
+{{end}}

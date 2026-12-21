@@ -1,11 +1,23 @@
 # TODO
 
-- Phase 1: fundementals and API
-  - [x] get go echo v5 working
-  - [x] get system specifications
-  - [x] get system resource consumption
-  - [x] get list of currently running processes
-  - [x] serve static files
-  - [x] serve HTMLs
-- Phase 2: dashboard
-  - [ ] run a new process and view its output
+Phase 1: fundementals and API
+
+- [x] get go echo v5 working
+- [x] get system specifications
+- [x] get system resource consumption
+- [x] get list of currently running processes
+- [x] serve static files
+- [x] serve HTMLs
+
+Phase 2: building more
+
+- dashboard
+- [ ] overview
+- [ ] resources
+- [ ] tasks
+- [ ] terminals
+- [ ] settings
+
+Far-fetched (for now)
+
+- File manager
