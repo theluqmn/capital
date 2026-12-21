@@ -11,8 +11,28 @@
         {{template "_header" .}}
         
         <main class="p-4 w-1/2 mx-auto
-        flex flex-row gap-8">
+        flex flex-col gap-8">
             <h1 class="text-3xl text-white font-semibold">Your System At A Glance</h1>
+
+            <div class="flex flex-row gap-4">
+                <div class="w-1/3 p-4 flex flex-col
+                bg-[rgb(25,25,25)]">
+                    <p class="text-lg text-white">CPU</p>
+                    <p class="text-2xl text-white">67.57%</p>
+                </div>
+
+                <div class="w-1/3 p-4 flex flex-col
+                bg-[rgb(25,25,25)]">
+                    <p class="text-lg text-white">RAM</p>
+                    <p class="text-2xl text-white">67.57%</p>
+                </div>
+
+                <div class="w-1/3 p-4 flex flex-col
+                bg-[rgb(25,25,25)]">
+                    <p class="text-lg text-white">DISK</p>
+                    <p class="text-2xl text-white">67.57%</p>
+                </div>
+            </div>
         </main>
     </body>
 </html>
