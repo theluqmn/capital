@@ -10,8 +10,16 @@ import (
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/shirou/gopsutil/v4/mem"
+	"github.com/shirou/gopsutil/v4/process"
 )
 
+type ProcessInfo struct {
+	PID int32 `json:"pid"`
+	Name string `json:"name"`
+	Cmdline string `json:"cmdline"`
+}
+
+// get complete info about the CPU
 func ResourceInfoCPU() ([]cpu.InfoStat, int, int) {
 	stat, _ := cpu.Info()
 	logicalCores, _ := cpu.Counts(true)
@@ -20,7 +28,32 @@ func ResourceInfoCPU() ([]cpu.InfoStat, int, int) {
 	return stat, logicalCores, physicalCores
 }
 
-// get the current CPU frequency and percentage utilised
+// get info about all processes
+func ResourceProcessList() ([]ProcessInfo, error) {
+	procs, err := process.Processes()
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]ProcessInfo, 0, len(procs))
+	for _, p := range procs {
+		name, err := p.Name()
+		if err != nil {
+			continue // exited or require elevated privileges
+		}
+
+		cmdline, _ := p.Cmdline()
+		result = append(result, ProcessInfo{
+			PID: p.Pid,
+			Name: name,
+			Cmdline: cmdline,
+		})
+	}
+
+	return result, nil
+}
+
+// get current CPU frequency and percentage utilised
 func ResourceConsumptionCPU() (float64, float64) {
 	frequency := cpu.ClocksPerSec
 	
@@ -30,14 +63,14 @@ func ResourceConsumptionCPU() (float64, float64) {
 	return frequency, percent
 }
 
-// get the total and used memory amount (in bytes) to compare
+// get memory consumption in percent utilised
 func ResourceConsumptionMemory() (float64) {
 	memory, _ := mem.VirtualMemory()
 
 	return memory.UsedPercent
 }
 
-// get the total and used disk amount (in bytes) to compare
+// get disk consumption in percent utilised
 func ResourceConsumptionDisk() (float64) {
 	var path string
 	if runtime.GOOS == "windows" {

@@ -4,7 +4,7 @@
   - [x] get go echo v5 working
   - [x] get system specifications
   - [x] get system resource consumption
-  - [ ] get list of currently running processes
+  - [x] get list of currently running processes
   - [ ] run a new process and view its output
   - [ ] serve static files
   - [ ] serve HTMLs
