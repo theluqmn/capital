@@ -5,7 +5,7 @@
   - [x] get system specifications
   - [x] get system resource consumption
   - [x] get list of currently running processes
-  - [ ] run a new process and view its output
-  - [ ] serve static files
-  - [ ] serve HTMLs
+  - [x] serve static files
+  - [x] serve HTMLs
 - Phase 2: dashboard
+  - [ ] run a new process and view its output
