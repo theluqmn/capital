@@ -47,7 +47,9 @@ func registerRoutes(e *echo.Echo) {
 	
 	e.Static("/static", "public")
 
+	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
+	e.GET("/programs", webHandler.RenderPrograms)
 }
 
 // Capital's main function

@@ -1,4 +1,5 @@
 // provides functions related to system resource management
+// resource_monitor(cpu_percent FLOAT, mem_percent FLOAT, disk_percent FLOAT)
 package services
 
 import (

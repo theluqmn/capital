@@ -9,14 +9,11 @@ Phase 1: fundementals and API
 - [x] serve static files
 - [x] serve HTMLs
 
-Phase 2: building more
+Phase 2: preparing to run on the VPS
 
-- dashboard
-- [ ] overview
-- [ ] resources
-- [ ] tasks
-- [ ] terminals
-- [ ] settings
+- [ ] program management
+- [ ] authentication
+- [ ] deploy to hackclub nest VPS
 
 Far-fetched (for now)
 
