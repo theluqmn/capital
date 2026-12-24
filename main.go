@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"embed"
 	"fmt"
 	"html/template"
@@ -26,9 +27,10 @@ func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) e
 }
 
 // register routes into echo
-func registerRoutes(e *echo.Echo) {
+func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager) {
 	// handlers
 	webHandler := handlers.WebHandlerNew()
+	programHandler := handlers.ProgramHandlerNew(db, programManager)
 
 	// redirects
 	// theres 2 because apparently go echo treats '/' and '' as 2 different URLs lol so this is mandatory. sorry.
@@ -50,20 +52,31 @@ func registerRoutes(e *echo.Echo) {
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
 	e.GET("/programs", webHandler.RenderPrograms)
+
+	// API routes
+	api := e.Group("/api")
+
+	api.GET("/programs", programHandler.ProgramList)
+	api.POST("/programs", programHandler.ProgramCreate)
+	api.POST("/programs/:id/start", programHandler.ProgramStart)
+	api.POST("/programs/:id/stop", programHandler.ProgramStop)
 }
 
 // Capital's main function
 func main() {
 	fmt.Println("gello world!")
-
-	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("web"), "*.html", "*/*.html"))}
-
+	
 	// init database
 	db, err := services.DatabaseNew("./data/database.sqlite")
 	if err != nil {
 		log.Fatalf("Failed to initialise database: %v", err)
 	}
 	defer db.Close()
+
+	// init other stuff
+	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("web"), "*.html", "*/*.html"))}
+	programManager := services.NewProgramManager(db)
+	services.ResourceMonitor(db)
 
 	// init echo
 	e := echo.New()
@@ -74,9 +87,8 @@ func main() {
 		HidePort: true,
 		Address: ":0064",
 	}
-	registerRoutes(e)
+	registerRoutes(e, db, programManager)
 
-	services.ResourceMonitor(db)
 
 	// start/run the server
 	if err := echoConfig.Start(context.Background(), e); err != nil {

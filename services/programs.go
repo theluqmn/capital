@@ -87,7 +87,7 @@ func ProgramUpdateStatus(db *sql.DB, id string, status int) error {
 }
 
 // run a program
-func (manager *ProgramManager) ProgramRun(id string) error {
+func (manager *ProgramManager) ProgramStart(id string) error {
 	programs, err := ProgramGet(manager.db, id)
 	if err != nil {
 		return err
