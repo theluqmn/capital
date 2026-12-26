@@ -1,0 +1,53 @@
+{{define "programs-new"}}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Capital: New Program</title>
+        {{template "_head" .}}
+    </head>
+    
+    <body
+    class="bg-[rgb(9,9,11)] font-mono">
+        {{template "_header" .}}
+        
+        <main class="p-4 w-2/3 mx-auto
+        flex flex-col">
+            <h1 class="my-8 text-3xl text-white font-semibold">New Program</h1>
+
+            <form action="/api/programs" method="post"
+            class="w-1/2 flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] font-bold">ID</label>
+                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
+                    type="text" name="id" placeholder="program123">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] font-bold">Program Directory</label>
+                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
+                    type="text" name="directory" placeholder="root/projects/program123">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] font-bold">Command to Run</label>
+                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
+                    type="text" name="command" placeholder="go run main.go">
+                </div>
+
+                <label class="flex items-center gap-2 text-[rgb(100,100,100)] font-bold cursor-pointer">
+                    <input type="checkbox" name="startup" value="1"
+                    class="w-4 h-4 accent-[rgb(49,201,80)]">
+                    Start on Startup
+                </label>
+
+                <button type="submit"
+                class="p-1 bg-white text-black font-medium hover:brightness-75 duration-300">
+                    Create Program
+                </button>
+            </form>
+        </main>
+
+        <script src="/static/js/programs-new.js" defer></script>
+    </body>
+</html>
+{{end}}

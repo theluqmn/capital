@@ -52,6 +52,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
 	e.GET("/programs", webHandler.RenderPrograms)
+	e.GET("/programs/new", webHandler.RenderProgramsNew)
 
 	// API routes
 	api := e.Group("/api")
@@ -88,7 +89,6 @@ func main() {
 		Address: ":0064",
 	}
 	registerRoutes(e, db, programManager)
-
 
 	// start/run the server
 	if err := echoConfig.Start(context.Background(), e); err != nil {

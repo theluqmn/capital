@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // run an action on a program
     async function runProgramAction(id, action) {
-        const response = await fetch(`/api/programs/${encodeURLComponent(id)}/${action}`, {
+        const response = await fetch(`/api/programs/${encodeURIComponent(id)}/${action}`, {
             method: "POST",
         })
         if (!response.ok) {
@@ -80,8 +80,8 @@ document.addEventListener("DOMContentLoaded", () => {
             idTd.textContent = program.id
 
             const statusTd = document.createElement("td")
-            idTd.className = "py-2 w-1/3 text-left"
-            idTd.textContent = isRunning ? "running" : "not running"
+            statusTd.className = "py-2 w-1/3 text-left"
+            statusTd.textContent = isRunning ? "running" : "not running"
 
             const actionsTd = document.createElement("td")
             actionsTd.className = "py-2 w-1/3 flex flex-row gap-2"
@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
             startButton.disabled = isRunning
             startButton.className = "p-1 bg-[rgb(49,201,80)] text-black font-medium hover:brightness-75 duration-300 disabled:opacity-40"
             startButton.addEventListener("click", async () => {
-                await runProgramAction(programs.id, "start")
+                await runProgramAction(program.id, "start")
                 await loadPrograms()
             })
 
@@ -100,11 +100,13 @@ document.addEventListener("DOMContentLoaded", () => {
             stopButton.type = "button"
             stopButton.textContent = "Stop"
             stopButton.disabled = !isRunning
-            stopButton.className = "p-1 bg-[rgb(251,44,54)]] text-black font-medium hover:brightness-75 duration-300 disabled:opacity-40"
+            stopButton.className = "p-1 bg-[rgb(251,44,54)] text-black font-medium hover:brightness-75 duration-300 disabled:opacity-40"
             stopButton.addEventListener("click", async () => {
                 await runProgramAction(program.id, "stop")
                 await loadPrograms()
             })
+
+            console.log("program item:", programs[0]);
 
             actionsTd.append(startButton, stopButton)
             tr.append(idTd, statusTd, actionsTd)

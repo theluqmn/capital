@@ -25,3 +25,9 @@ func (h *WebHandler) RenderPrograms(c *echo.Context) error {
 
 	return c.Render(http.StatusOK, "programs", map[string]any{})
 }
+
+func (h *WebHandler) RenderProgramsNew(c *echo.Context) error {
+	log.Printf("[%s] GET /programs/new", c.RealIP())
+
+	return c.Render(http.StatusOK, "programs-new", map[string]any{})
+}
