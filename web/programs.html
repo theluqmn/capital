@@ -10,22 +10,39 @@
     class="bg-[rgb(9,9,11)] font-mono">
         {{template "_header" .}}
         
-        <main class="p-4 w-1/2 mx-auto
-        flex flex-col gap-8">
-            <h1 class="text-3xl text-white font-semibold">Programs</h1>
+        <main class="p-4 w-2/3 mx-auto
+        flex flex-col">
+            <h1 class="my-8 text-3xl text-white font-semibold">Programs</h1>
 
-            <div class="flex flex-row justify-between">
-                <div class="flex flex-row gap-4 font-medium">
-                    <button id="start-all" type="button"
-                    class="p-1 bg-[rgb(49,201,80)] text-black">Start All</button>
-                    <button id="stop-all" type="button"
-                    class="p-1 bg-[rgb(251,44,54)] text-black">Stop All</button>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-4">
+                    <div class="flex flex-row justify-between">
+                        <div class="flex flex-row gap-4 font-medium">
+                            <button id="start-all" type="button"
+                            class="p-1 bg-[rgb(49,201,80)] text-black hover:brightness-75 duration-300">Start All</button>
+                            <button id="stop-all" type="button"
+                            class="p-1 bg-[rgb(251,44,54)] text-black hover:brightness-75 duration-300">Stop All</button>
+                        </div>
+        
+                        <button id="new-program" type="button"
+                        class="p-1 bg-white text-black hover:brightness-75 duration-300">New Program</button>
+                    </div>
+
+                    <table class="w-full text-left text-white border-collapse">
+                        <thead>
+                            <tr class="border-b border-[rgb(25,25,25)] text-[rgb(100,100,100)]">
+                                <th class="py-2 w-1/3 text-left">ID</th>
+                                <th class="py-2 w-1/3 text-left">Status</th>
+                                <th class="py-2 w-1/3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="programs-tbody" class="divide-y divide-[rgb(25,25,25)]"></tbody>
+                    </table>
                 </div>
-
-                <button id="new-program" type="button"
-                class="p-1 bg-white text-black">New Program</button>
             </div>
         </main>
+
+        <script src="/static/js/programs.js" defer></script>
     </body>
 </html>
 {{end}}

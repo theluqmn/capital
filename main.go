@@ -47,7 +47,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 		return c.String(http.StatusOK, "pong!")
 	})
 	
-	e.Static("/assets", "assets")
+	e.Static("/static", "static")
 
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
