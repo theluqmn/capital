@@ -14,6 +14,7 @@ import (
 
 type Program struct {
 	Id string `json:"id"`
+	Name string `json:"name"`
 	Directory string `json:"directory"`
 	Command string `json:"command"`
 	Status int `json:"status"`
@@ -35,8 +36,8 @@ func NewProgramManager(db *sql.DB) *ProgramManager {
 }
 
 // create a new program to write to the database
-func ProgramNew(db *sql.DB, id string, directory string, command string, startup int) error {
-	_, err := db.Exec("INSERT INTO programs (id, directory, command, status, startup) VALUES (?,?,?,?,?);", id, directory, command, 0, startup)
+func ProgramNew(db *sql.DB, id string, name string, directory string, command string, startup int) error {
+	_, err := db.Exec("INSERT INTO programs (id, directory, name, command, status, startup) VALUES (?,?,?,?,?,?);", id, name, directory, command, 0, startup)
 	if err != nil {
 		return err
 	}

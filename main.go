@@ -52,7 +52,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
 	e.GET("/programs", webHandler.RenderPrograms)
-	e.GET("/programs/new", webHandler.RenderProgramsNew)
+	e.GET("/programs/create", webHandler.RenderProgramsCreate)
 
 	// API routes
 	api := e.Group("/api")

@@ -44,6 +44,7 @@ func (h *ProgramHandler) ProgramCreate(c *echo.Context) error {
 
 	var request struct {
 		Id string `json:"id" form:"id"`
+		Name string `json:"name" form:"name"`
 		Directory string `json:"directory" form:"directory"`
 		Command string `json:"command" form:"command"`
 		Startup int `json:"startup" form:"startup"`
@@ -53,7 +54,7 @@ func (h *ProgramHandler) ProgramCreate(c *echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request body"})
 	}
 
-	if err := services.ProgramNew(h.db, request.Id, request.Directory, request.Command, request.Startup); err != nil {
+	if err := services.ProgramNew(h.db, request.Id, request.Name, request.Directory, request.Command, request.Startup); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
