@@ -1,31 +1,28 @@
 {{define "_header"}}
-<header class="w-full p-4 bg-[rgb(5,5,5)] border-b border-[rgb(25,25,25)]
-text-base items-center">
-    <div class="w-2/3 mx-auto flex flex-row justify-between items-center">
-    <div class="flex flex-row gap-16 items-center">
+<header class="w-full p-3 bg-[rgb(5,5,5)] border-b-2 border-[rgb(25,25,25)] text-base">
+    <div class="w-10/12 mx-auto flex flex-row justify-between items-center gap-64
+    font-medium text-center text-white">
         <div class="flex flex-row gap-4 items-center">
-            <img src="/static/capital-icon.png" class="w-8 h-8">
-            <p class="text-xl text-[rgb(100,100,100)] font-medium">Capital</p>
+            <img src="/static/capital-icon.png" class="w-8 h-8 shrink-0" alt="Capital icon">
+            
+            <button id="nav-overview" type="button" class="w-32 p-1 duration-300
+            bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">OVERVIEW</button>
+            
+            <button id="nav-programs" type="button" class="w-32 p-1 duration-300
+            bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">PROGRAMS</button>
+            
+            <button id="nav-tasks" type="button" class="w-32 p-1 duration-300
+            bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">TASKS</button>
+            
+            <button id="nav-terminals" type="button" class="w-32 p-1 duration-300
+            bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">TERMINALS</button>
+            
+            <button id="nav-files" type="button" class="w-32 p-1 duration-300
+            bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">FILES</button>
         </div>
 
-        <div class="flex flex-row gap-8 items-center font-medium">
-            <a href="/overview" target="_self"
-            class="text-white underline">Overview</a>
-            <a href="/resources" target="_self"
-            class="text-[rgb(200,200,200)] hover:text-white duration-300">Resources</a>
-            <a href="/programs" target="_self"
-            class="text-[rgb(200,200,200)] hover:text-white duration-300">Programs</a>
-            <a href="/terminals" target="_self"
-            class="text-[rgb(200,200,200)] hover:text-white duration-300">Tasks</a>
-        </div>
-    </div>
-
-    <div class="flex flex-row gap-8 text-right">
-        <a href="https://github.com/theluqmn/capital" target="_self"
-        class="text-[rgb(200,200,200)] hover:text-white duration-300">Repository</a>
-        <a href="/settings" target="_self"
-        class="text-[rgb(200,200,200)] hover:text-white duration-300">Settings</a>
-    </div>
+        <button id="nav-settings" type="button" class="w-32 p-1 duration-300 text-white text-center
+        bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">SETTINGS</button>
     </div>
 </header>
 {{end}}

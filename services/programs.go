@@ -91,16 +91,16 @@ func (manager *ProgramManager) ProgramStart(id string) error {
 	programs, err := ProgramGet(manager.db, id)
 	if err != nil {
 		return err
-	} else if len(programs) == 0{
+	} else if len(programs) == 0 {
 		return fmt.Errorf("Program %q not found", id)
 	}
 	program := programs[0]
-	
+
 	parts := strings.Fields(program.Command)
 	if len(parts) == 0 {
 		return fmt.Errorf("Program %q has an empty command", id)
 	}
-	
+
 	manager.mutex.Lock()
 	if _, active := manager.running[id]; active {
 		manager.mutex.Unlock()
@@ -125,12 +125,15 @@ func (manager *ProgramManager) ProgramStart(id string) error {
 		_ = cmd.Wait()
 
 		manager.mutex.Lock()
-		if manager.running[id] == cmd {
+		wasTracked := manager.running[id] == cmd
+		if wasTracked {
 			delete(manager.running, id)
 		}
 		manager.mutex.Unlock()
 
-		_ = ProgramUpdateStatus(manager.db, id, 0)
+		if wasTracked {
+			_ = ProgramUpdateStatus(manager.db, id, 0)
+		}
 	}()
 
 	return nil
@@ -140,6 +143,9 @@ func (manager *ProgramManager) ProgramStart(id string) error {
 func (manager *ProgramManager) ProgramStop(id string) error {
 	manager.mutex.Lock()
 	cmd, active := manager.running[id]
+	if active {
+		delete(manager.running, id)
+	}
 	manager.mutex.Unlock()
 
 	if !active {
@@ -149,8 +155,13 @@ func (manager *ProgramManager) ProgramStop(id string) error {
 
 	if cmd.Process != nil {
 		if err := cmd.Process.Kill(); err != nil {
+			_ = ProgramUpdateStatus(manager.db, id, 0)
 			return err
 		}
+	}
+
+	if err := ProgramUpdateStatus(manager.db, id, 0); err != nil {
+		return err
 	}
 
 	return nil

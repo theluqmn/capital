@@ -106,8 +106,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 await loadPrograms()
             })
 
-            console.log("program item:", programs[0]);
-
             actionsTd.append(startButton, stopButton)
             tr.append(idTd, statusTd, actionsTd)
             tbody.appendChild(tr)
