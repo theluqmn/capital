@@ -22,6 +22,7 @@ var webFiles embed.FS
 
 type Template struct { templates *template.Template }
 
+// render the HTML templates
 func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) error {
 	return t.templates.ExecuteTemplate(w, name, data)
 }
@@ -63,7 +64,14 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	api.POST("/programs/:id/stop", programHandler.ProgramStop)
 }
 
-// Capital's main function
+// start startup programs and tasks
+func startOnStartup(db *sql.DB) error {
+	services.ProgramGet(db, "")
+	
+	return nil
+}
+
+// capital's main function
 func main() {
 	fmt.Println("gello world!")
 	
@@ -89,6 +97,7 @@ func main() {
 		Address: ":0064",
 	}
 	registerRoutes(e, db, programManager)
+	startOnStartup(db)
 
 	// start/run the server
 	if err := echoConfig.Start(context.Background(), e); err != nil {
