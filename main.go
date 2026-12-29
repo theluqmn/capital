@@ -17,7 +17,7 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-//go:embed web
+//go:embed public
 var webFiles embed.FS
 
 type Template struct { templates *template.Template }
@@ -48,7 +48,8 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 		return c.String(http.StatusOK, "pong!")
 	})
 	
-	e.Static("/static", "static")
+	e.Static("/assets", "public/assets")
+	e.Static("/js", "public/js")
 
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
@@ -83,7 +84,7 @@ func main() {
 	defer db.Close()
 
 	// init other stuff
-	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("web"), "*.html", "*/*.html"))}
+	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("public"), "html/*.html", "html/*/*.html"))}
 	programManager := services.NewProgramManager(db)
 	services.ResourceMonitor(db)
 
