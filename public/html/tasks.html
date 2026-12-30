@@ -25,14 +25,14 @@
             <div class="flex flex-col gap-4">
                 <div class="flex flex-row justify-between text-white text-center font-medium text-lg">
                     <div class="flex flex-row gap-4">
-                        <button id="tasks-start-all" type="button" class="w-32 p-1 duration-300
+                        <button id="tasks-start-all" type="button" class="w-32 p-1 duration-300 cursor-pointer
                         bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">START ALL</button>
 
-                        <button id="tasks-stop-all" type="button" class="w-32 p-1 duration-300
+                        <button id="tasks-stop-all" type="button" class="w-32 p-1 duration-300 cursor-pointer
                         bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">STOP ALL</button>
                     </div>
 
-                    <button id="tasks-create" type="button" class="w-32 p-1 duration-300
+                    <button id="tasks-create" type="button" class="w-32 p-1 duration-300 cursor-pointer
                     bg-[rgb(20,20,20)] hover:bg-[rgb(30,30,30)] border-2 border-[rgb(50,50,50)] rounded-md">CREATE</button>
                 </div>
 
@@ -49,7 +49,37 @@
                             </tr>
                         </thead>
                         
-                        <tbody id="tasks-tbody" class="divide-y divide-[rgb(50,50,50)]"></tbody>
+                        <tbody id="tasks-tbody" class="divide-y divide-[rgb(50,50,50)]">
+                            {{range .Tasks}}
+                            <tr class="hover:bg-[rgb(26,26,26)] transition-colors" data-status="{{.Status}}">
+                                <td class="py-2.5 px-3 text-left text-white whitespace-nowrap">{{.Id}}</td>
+                                <td class="py-2.5 px-3 text-left text-[rgb(220,220,220)] whitespace-nowrap">{{.Name}}</td>
+                                <td class="py-2.5 px-3 text-left text-[rgb(220,220,220)] whitespace-nowrap">{{.Directory}}</td>
+                                <td class="py-2.5 px-3 text-left whitespace-nowrap {{if eq .Status 1}}text-[rgb(49,201,80)]{{else if eq .Status -1}}text-[rgb(239,68,68)]{{else}}text-[rgb(130,130,130)]{{end}}">
+                                    {{if eq .Status 1}}Running{{else if eq .Status -1}}Error{{else}}Not Running{{end}}
+                                </td>
+                                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2.5 whitespace-nowrap">
+                                        {{if eq .Status 1}}
+                                        <button type="button" data-action="stop" data-id="{{.Id}}" class="cursor-pointer hover:underline whitespace-nowrap text-[rgb(239,68,68)]">Stop</button>
+                                        {{else}}
+                                        <button type="button" data-action="run" data-id="{{.Id}}" class="cursor-pointer hover:underline whitespace-nowrap text-[rgb(49,201,80)]">Run</button>
+                                        {{end}}
+                                        <span class="text-[rgb(70,70,70)] select-none">|</span>
+                                        <a href="/tasks/{{.Id}}/logs" class="cursor-pointer hover:underline whitespace-nowrap text-[rgb(96,165,250)]">Logs</a>
+                                        <span class="text-[rgb(70,70,70)] select-none">|</span>
+                                        <a href="/tasks/{{.Id}}/edit" class="cursor-pointer hover:underline whitespace-nowrap text-[rgb(210,210,210)]">Edit</a>
+                                        <span class="text-[rgb(70,70,70)] select-none">|</span>
+                                        <button type="button" data-action="delete" data-id="{{.Id}}" class="cursor-pointer hover:underline whitespace-nowrap transition-colors duration-300 text-[rgb(210,210,210)] hover:text-[rgb(239,68,68)]">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td colspan="5" class="py-3 px-3 text-[rgb(100,100,100)]">No tasks found</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
                     </table>
                 </div>
             </div>
