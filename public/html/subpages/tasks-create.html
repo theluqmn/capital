@@ -17,7 +17,8 @@
                 <p class="text-2xl text-[rgb(200,200,200)] font-medium">Create a new task to run on your Capital system. What will it be? A script, compiler?</p>
             </section>
 
-            <form class="grid grid-cols-2 gap-4">
+            <form action="/api/tasks" method="post"
+            class="grid grid-cols-2 gap-4">
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-2">
                         <label class="text-[rgb(100,100,100)] text-base font-semibold">ID</label>

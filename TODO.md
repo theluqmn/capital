@@ -11,7 +11,7 @@ Phase 1: fundementals and API
 
 Phase 2: preparing to run on the VPS
 
-- [ ] program management
+- [x] program management
 - [ ] authentication
 - [ ] deploy to hackclub nest VPS
 
