@@ -32,8 +32,8 @@ func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) e
 func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) {
 	// handlers
 	webHandler := handlers.WebHandlerCreate()
-	programHandler := handlers.ProgramHandlerCreate(db, programManager)
 	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
+	programHandler := handlers.ProgramHandlerCreate(db, programManager, taskManager)
 
 	// redirects
 	e.GET("", func(c *echo.Context) error {
@@ -62,7 +62,10 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	api := e.Group("/api")
 
 	api.GET("/programs", programHandler.ProgramList)
+	api.GET("/programs/:id", programHandler.ProgramGet)
 	api.POST("/programs", programHandler.ProgramCreate)
+	api.PATCH("/programs/:id", programHandler.ProgramEdit)
+	api.DELETE("/programs/:id", programHandler.ProgramDelete)
 	api.POST("/programs/:id/start", programHandler.ProgramStart)
 	api.POST("/programs/:id/stop", programHandler.ProgramStop)
 

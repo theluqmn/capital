@@ -1,10 +1,12 @@
 // provides functions for program management
-// programs(id TEXT, directory TEXT, command TEXT, status int, startup INT)
+// programs(id TEXT, name TEXT, directory TEXT, task TEXT, command TEXT, startup INT, status INT)
+// task: id of the task to run before running the program
 // status: 1 = running, 0 = not running
 // startup: 1 = starts on startup, 0 = doesnt
 package services
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os/exec"
@@ -16,32 +18,58 @@ type Program struct {
 	Id string `json:"id"`
 	Name string `json:"name"`
 	Directory string `json:"directory"`
+	Task string `json:"task"`
 	Command string `json:"command"`
-	Status int `json:"status"`
 	Startup int `json:"startup"`
+	Status int `json:"status"`
+}
+
+type runningProgram struct {
+	cmd *exec.Cmd
+	cancel context.CancelFunc
 }
 
 type ProgramManager struct {
 	db *sql.DB
 	mutex sync.Mutex
-	running map[string]*exec.Cmd
+	running map[string]runningProgram
 }
 
 // create a new program manager
-func NewProgramManager(db *sql.DB) *ProgramManager {
+func ProgramManagerCreate(db *sql.DB) *ProgramManager {
 	return &ProgramManager{
 		db: db,
-		running: make(map[string]*exec.Cmd),
+		running: make(map[string]runningProgram),
 	}
 }
 
-// create a new program to write to the database
-func ProgramNew(db *sql.DB, id string, name string, directory string, command string, startup int) error {
-	_, err := db.Exec("INSERT INTO programs (id, directory, name, command, status, startup) VALUES (?,?,?,?,?,?);", id, name, directory, command, 0, startup)
+// create a new program
+func ProgramCreate(db *sql.DB, id string, name string, directory string, task string, command string, startup int) error {
+	_, err := db.Exec("INSERT INTO programs (id, name, directory, task, command, startup, status) VALUES (?,?,?,?,?,?,0);", id, name, directory, task, command, startup)
 	if err != nil {
 		return err
 	}
-	
+
+	return nil
+}
+
+// edit an existing program
+func ProgramEdit(db *sql.DB, id string, name string, directory string, task string, command string, startup int) error {
+	_, err := db.Exec("UPDATE programs SET name = ?, directory = ?, task = ?, command = ?, startup = ? WHERE id = ?;", name, directory, task, command, startup, id)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// delete a program
+func ProgramDelete(db *sql.DB, id string) error {
+	_, err := db.Exec("DELETE FROM programs WHERE id = ?", id)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -51,7 +79,7 @@ func ProgramGet(db *sql.DB, id string) ([]Program, error) {
 	var err error
 
 	if id != "" {
-		rows, err = db.Query("SELECT * FROM programs WHERE ID = ?;", id)
+		rows, err = db.Query("SELECT * FROM programs WHERE id = ?;", id)
 	} else {
 		rows, err = db.Query("SELECT * FROM programs;")
 	}
@@ -63,7 +91,7 @@ func ProgramGet(db *sql.DB, id string) ([]Program, error) {
 	programs := make([]Program, 0)
 	for rows.Next() {
 		var p Program
-		if err := rows.Scan(&p.Id, &p.Directory, &p.Command, &p.Status, &p.Startup); err != nil {
+		if err := rows.Scan(&p.Id, &p.Name, &p.Directory, &p.Task, &p.Command, &p.Startup, &p.Status); err != nil {
 			return nil, err
 		}
 
@@ -73,13 +101,13 @@ func ProgramGet(db *sql.DB, id string) ([]Program, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	
+
 	return programs, nil
 }
 
-// update status of program
+// update status of a program
 func ProgramUpdateStatus(db *sql.DB, id string, status int) error {
-	_, err := db.Exec("UPDATE programs SET status = ? WHERE id = ?", status, id)
+	_, err := db.Exec("UPDATE programs SET status = ? WHERE id = ?;", status, id)
 	if err != nil {
 		return err
 	}
@@ -87,8 +115,8 @@ func ProgramUpdateStatus(db *sql.DB, id string, status int) error {
 	return nil
 }
 
-// start a program
-func (manager *ProgramManager) ProgramStart(id string) error {
+// start a program (runs the task specified first if any)
+func (manager *ProgramManager) ProgramStart(id string, taskManager *TaskManager) error {
 	programs, err := ProgramGet(manager.db, id)
 	if err != nil {
 		return err
@@ -105,34 +133,52 @@ func (manager *ProgramManager) ProgramStart(id string) error {
 	manager.mutex.Lock()
 	if _, active := manager.running[id]; active {
 		manager.mutex.Unlock()
-		return fmt.Errorf("Program %q already running", id)
+		return fmt.Errorf("Program %q is already running", id)
+	}
+	manager.mutex.Unlock()
+
+	if program.Task != "" && taskManager != nil {
+		if err := taskManager.TaskRun(program.Task); err != nil {
+			return fmt.Errorf("Failed to start startup task %q: %w", program.Task, err)
+		}
 	}
 
-	cmd := exec.Command(parts[0], parts[1:]...)
-	cmd.Dir = program.Directory
+	ctx, cancel := context.WithCancel(context.Background())
+	cmd := exec.CommandContext(ctx, parts[0], parts[1:]...)
+	if program.Directory != "" {
+		cmd.Dir = program.Directory
+	}
+
 	if err := cmd.Start(); err != nil {
-		manager.mutex.Unlock()
+		cancel()
 		_ = ProgramUpdateStatus(manager.db, id, 0)
 		return err
 	}
-	manager.running[id] = cmd
+
+	manager.mutex.Lock()
+	manager.running[id] = runningProgram{cmd: cmd, cancel: cancel}
 	manager.mutex.Unlock()
 
 	if err := ProgramUpdateStatus(manager.db, id, 1); err != nil {
+		cancel()
+		manager.mutex.Lock()
+		delete(manager.running, id)
+		manager.mutex.Unlock()
 		return err
 	}
 
 	go func() {
+		defer cancel()
 		_ = cmd.Wait()
 
 		manager.mutex.Lock()
-		wasTracked := manager.running[id] == cmd
-		if wasTracked {
+		entry, wasTracked := manager.running[id]
+		if wasTracked && entry.cmd == cmd {
 			delete(manager.running, id)
 		}
 		manager.mutex.Unlock()
 
-		if wasTracked {
+		if wasTracked && entry.cmd == cmd {
 			_ = ProgramUpdateStatus(manager.db, id, 0)
 		}
 	}()
@@ -140,10 +186,10 @@ func (manager *ProgramManager) ProgramStart(id string) error {
 	return nil
 }
 
-// stop a program
+// stop a running program
 func (manager *ProgramManager) ProgramStop(id string) error {
 	manager.mutex.Lock()
-	cmd, active := manager.running[id]
+	entry, active := manager.running[id]
 	if active {
 		delete(manager.running, id)
 	}
@@ -154,16 +200,11 @@ func (manager *ProgramManager) ProgramStop(id string) error {
 		return fmt.Errorf("Program %q is not running", id)
 	}
 
-	if cmd.Process != nil {
-		if err := cmd.Process.Kill(); err != nil {
-			_ = ProgramUpdateStatus(manager.db, id, 0)
-			return err
-		}
+	entry.cancel()
+	if entry.cmd != nil && entry.cmd.Process != nil {
+		_ = entry.cmd.Process.Kill()
 	}
 
-	if err := ProgramUpdateStatus(manager.db, id, 0); err != nil {
-		return err
-	}
-
+	_ = ProgramUpdateStatus(manager.db, id, 0)
 	return nil
 }
