@@ -27,7 +27,13 @@ func (h *WebHandler) RenderPrograms(c *echo.Context) error {
 }
 
 func (h *WebHandler) RenderProgramsCreate(c *echo.Context) error {
-	log.Printf("[%s] GET /programs/new", c.RealIP())
+	log.Printf("[%s] GET /programs/create", c.RealIP())
 
-	return c.Render(http.StatusOK, "programs-new", map[string]any{})
+	return c.Render(http.StatusOK, "programs-create", map[string]any{})
+}
+
+func (h *WebHandler) RenderTasksCreate(c *echo.Context) error {
+	log.Printf("[%s] GET /tasks/create", c.RealIP())
+
+	return c.Render(http.StatusOK, "tasks-create", map[string]any{})
 }
