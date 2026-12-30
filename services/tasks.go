@@ -104,7 +104,7 @@ func parseCommandLines(raw string) []string {
 	return lines
 }
 
-// run a task's commands sequentially
+// run commands sequentially
 func (manager *TaskManager) TaskRun(id string) error {
 	tasks, err := TaskGet(manager.db, id)
 	if err != nil {

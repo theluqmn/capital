@@ -17,7 +17,7 @@ type ProgramHandler struct {
 }
 
 // create a new program handler
-func ProgramHandlerNew(db *sql.DB, manager *services.ProgramManager) *ProgramHandler {
+func ProgramHandlerCreate(db *sql.DB, manager *services.ProgramManager) *ProgramHandler {
 	return &ProgramHandler{
 		db: db,
 		manager: manager,

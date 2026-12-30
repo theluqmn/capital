@@ -28,10 +28,11 @@ func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) e
 }
 
 // register routes into echo
-func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager) {
+func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) {
 	// handlers
-	webHandler := handlers.WebHandlerNew()
-	programHandler := handlers.ProgramHandlerNew(db, programManager)
+	webHandler := handlers.WebHandlerCreate()
+	programHandler := handlers.ProgramHandlerCreate(db, programManager)
+	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
 
 	// redirects
 	// theres 2 because apparently go echo treats '/' and '' as 2 different URLs lol so this is mandatory. sorry.
@@ -53,9 +54,10 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 
 	// render HTML
 	e.GET("/overview", webHandler.RenderOverview)
+	
 	e.GET("/programs", webHandler.RenderPrograms)
 	e.GET("/programs/create", webHandler.RenderProgramsCreate)
-
+	
 	e.GET("/tasks/create", webHandler.RenderTasksCreate)
 
 	// API routes
@@ -65,6 +67,11 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	api.POST("/programs", programHandler.ProgramCreate)
 	api.POST("/programs/:id/start", programHandler.ProgramStart)
 	api.POST("/programs/:id/stop", programHandler.ProgramStop)
+
+	api.GET("/tasks", taskHandler.TaskList)
+	api.POST("/tasks", taskHandler.TaskCreate)
+	api.POST("/tasks/:id/run", taskHandler.TaskRun)
+	api.POST("/tasks/:id/stop", taskHandler.TaskStop)
 }
 
 // start startup programs and tasks
@@ -88,6 +95,7 @@ func main() {
 	// init other stuff
 	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("public"), "html/*.html", "html/*/*.html"))}
 	programManager := services.NewProgramManager(db)
+	taskManager := services.TaskManagerCreate(db)
 	services.ResourceMonitor(db)
 
 	// init echo
@@ -99,7 +107,7 @@ func main() {
 		HidePort: true,
 		Address: ":0064",
 	}
-	registerRoutes(e, db, programManager)
+	registerRoutes(e, db, programManager, taskManager)
 	startOnStartup(db)
 
 	// start/run the server

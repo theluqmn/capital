@@ -10,7 +10,7 @@ import (
 
 type WebHandler struct {}
 
-func WebHandlerNew() *WebHandler {
+func WebHandlerCreate() *WebHandler {
 	return &WebHandler{}
 }
 
