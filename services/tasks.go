@@ -39,11 +39,31 @@ func TaskManagerCreate(db *sql.DB) *TaskManager {
 
 // create a new task
 func TaskCreate(db *sql.DB, id string, name string, directory string, commands string, startup int) error {
-	_, err := db.Exec("INSERT INTO tasks (id, name, directory, commands, startup, status) VALUES (?,?,?,?,?,0);", id, name, directory, commands, startup)
+	_, err := db.Exec("INSERT INTO tasks (id, name, directory, commands, startup, status) VALUES (?,?,?,?,?,0);",id, name, directory, commands, startup)
 	if err != nil {
 		return err
 	}
 	
+	return nil
+}
+
+// edit an existing task
+func TaskEdit(db *sql.DB, id string, name string, directory string, commands string, startup int) error {
+	_, err := db.Exec("UPDATE tasks SET name = ?, directory = ?, commands = ?, startup = ? WHERE id = ?;", name, directory, commands, startup, id)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// delete a task
+func TaskDelete(db *sql.DB, id string) error {
+	_, err := db.Exec("DELETE FROM tasks WHERE id = ?;", id)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 

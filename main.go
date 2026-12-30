@@ -15,6 +15,7 @@ import (
 	"main/services"
 
 	"github.com/labstack/echo/v5"
+	"github.com/labstack/echo/v5/middleware"
 )
 
 //go:embed public
@@ -35,11 +36,6 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
 
 	// redirects
-	// theres 2 because apparently go echo treats '/' and '' as 2 different URLs lol so this is mandatory. sorry.
-	e.GET("/", func(c *echo.Context) error {
-		return c.Redirect(http.StatusPermanentRedirect, "/overview")
-	})
-
 	e.GET("", func(c *echo.Context) error {
 		return c.Redirect(http.StatusPermanentRedirect, "/overview")
 	})
@@ -60,6 +56,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 
 	e.GET("/tasks", webHandler.RenderTasks)
 	e.GET("/tasks/create", webHandler.RenderTasksCreate)
+	e.GET("/tasks/:id/edit", webHandler.RenderTasksEdit)
 
 	// API routes
 	api := e.Group("/api")
@@ -71,6 +68,9 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 
 	api.GET("/tasks", taskHandler.TaskList)
 	api.POST("/tasks", taskHandler.TaskCreate)
+	api.GET("/tasks/:id", taskHandler.TaskGet)
+	api.PATCH("/tasks/:id", taskHandler.TaskEdit)
+	api.DELETE("/tasks/:id", taskHandler.TaskDelete)
 	api.POST("/tasks/:id/run", taskHandler.TaskRun)
 	api.POST("/tasks/:id/stop", taskHandler.TaskStop)
 }
@@ -103,6 +103,7 @@ func main() {
 	e := echo.New()
 	e.IPExtractor = echo.ExtractIPFromRealIPHeader()
 	e.Renderer = renderer
+	e.Pre(middleware.RemoveTrailingSlash())
 	echoConfig := echo.StartConfig{
 		HideBanner: true,
 		HidePort: true,
