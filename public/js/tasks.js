@@ -35,6 +35,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // delete a task
     const deleteTask = async (id) => {
+        if (!window.confirm(`Confirm deletion of task "${id}"?.`)) {
+            return;
+        }
+
         const res = await api(`/api/tasks/${encodeURIComponent(id)}`, "DELETE");
         if (!res.ok) console.error(`Failed to delete task "${id}"`);
         await loadTasks();
@@ -84,7 +88,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const logs = btn("Logs", "text-[rgb(96,165,250)]", () => { location.href = `/tasks/${encodeURIComponent(id)}/logs`; });
             const edit = btn("Edit", "text-[rgb(210,210,210)]", () => { location.href = `/tasks/${encodeURIComponent(id)}/edit`; });
-            const del = btn("Delete", "text-[rgb(210,210,210)]", () => deleteTask(id));
+            const del = btn(
+                "Delete",
+                "transition-colors duration-300 text-[rgb(210,210,210)] hover:text-[rgb(239,68,68)]",
+                () => deleteTask(id)
+            );
             const sep = () => Object.assign(document.createElement("span"), { textContent: "|", className: "text-[rgb(70,70,70)] select-none" });
 
             actions.append(toggle, sep(), logs, sep(), edit, sep(), del);

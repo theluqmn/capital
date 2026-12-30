@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <title>Capital: Programs</title>
+        <title>Capital: Create Task</title>
         {{template "_head" .}}
     </head>
     
@@ -13,8 +13,13 @@
         <main class="p-4 w-10/12 mx-auto
         flex flex-col gap-8">
             <section class="flex flex-col gap-1">
-                <h1 class="text-5xl text-white font-semibold">CREATE TASK</h1>
-                <p class="text-2xl text-[rgb(200,200,200)] font-medium">Create a new task to run on your Capital system. What will it be? A script, compiler?</p>
+                <h1 class="text-5xl text-white font-semibold">
+                    CREATE TASK
+                </h1>
+                
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Create a new task to run on your Capital system. What will it be? A script, compiler?
+                </p>
             </section>
 
             <form action="/api/tasks" method="post"
@@ -50,7 +55,7 @@
                     <div class="flex flex-row gap-4">
                         <button type="submit" class="w-32 p-1 duration-300
                         text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
-                            CREATE TASK
+                            CREATE
                         </button>
 
                         <button id="tasks-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300

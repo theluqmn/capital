@@ -2,52 +2,75 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <title>Capital: New Program</title>
+        <title>Capital: Create Program</title>
         {{template "_head" .}}
     </head>
     
     <body
-    class="bg-[rgb(9,9,11)] font-mono">
+    class="flex flex-col gap-4 bg-[rgb(9,9,11)] font-mono min-h-screen">
         {{template "_header" .}}
         
-        <main class="p-4 w-2/3 mx-auto
-        flex flex-col">
-            <h1 class="my-8 text-3xl text-white font-semibold">New Program</h1>
+        <main class="p-4 w-10/12 mx-auto
+        flex flex-col gap-8">
+            <section class="flex flex-col gap-1">
+                <h1 class="text-5xl text-white font-semibold">
+                    CREATE PROGRAM
+                </h1>
+                
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Create a new program, it can be your website, server, backend, etc.
+                </p>
+            </section>
 
-            <form action="/api/programs" method="post"
+            <form action="/api/tasks" method="post"
             class="w-1/2 flex flex-col gap-4">
                 <div class="flex flex-col gap-2">
-                    <label class="text-[rgb(100,100,100)] font-bold">ID</label>
-                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
-                    type="text" name="id" placeholder="program123">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">ID</label>
+                    <input class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="id" placeholder="backend">
+                </div>
+        
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">NAME</label>
+                    <input class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="name" placeholder="Server Backend">
+                </div>
+        
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">DIRECTORY</label>
+                    <input class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="directory" placeholder="root/projects/server">
                 </div>
 
                 <div class="flex flex-col gap-2">
-                    <label class="text-[rgb(100,100,100)] font-bold">Program Directory</label>
-                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
-                    type="text" name="directory" placeholder="root/projects/program123">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">COMMAND</label>
+                    <input class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="command" placeholder="./main">
                 </div>
-
-                <div class="flex flex-col gap-2">
-                    <label class="text-[rgb(100,100,100)] font-bold">Command to Run</label>
-                    <input class="p-2 bg-[rgb(25,25,25)] text-white"
-                    type="text" name="command" placeholder="go run main.go">
-                </div>
-
+        
                 <label class="flex items-center gap-2 text-[rgb(100,100,100)] font-bold cursor-pointer">
+                    RUN ON STARTUP
                     <input type="checkbox" name="startup" value="1"
-                    class="w-4 h-4 accent-[rgb(49,201,80)]">
-                    Start on Startup
+                    class="w-4 h-4 accent-[rgb(31,255,83)]">
                 </label>
 
-                <button type="submit"
-                class="p-1 bg-white text-black font-medium hover:brightness-75 duration-300">
-                    Create Program
-                </button>
+                <div class="flex flex-row gap-4">
+                    <button type="submit" class="w-32 p-1 duration-300
+                    text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
+                        CREATE
+                    </button>
+
+                    <button id="programs-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300
+                    text-white bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">
+                        CANCEL
+                    </button>
+                </div>
             </form>
         </main>
-
-        <script src="/static/js/programs-new.js" defer></script>
     </body>
 </html>
 {{end}}

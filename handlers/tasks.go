@@ -37,7 +37,7 @@ func (h *TaskHandler) TaskList(c *echo.Context) error {
 	return c.JSON(http.StatusOK, tasks)
 }
 
-// POST /api/tasks
+// POST /api/tasks -> redirects to /tasks
 // create a new task
 func (h *TaskHandler) TaskCreate(c *echo.Context) error {
 	log.Printf("[%s] POST /api/tasks", c.RealIP())
@@ -58,7 +58,7 @@ func (h *TaskHandler) TaskCreate(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
-	return c.JSON(http.StatusCreated, map[string]string{"status": "created", "id": request.Id})
+	return c.Redirect(http.StatusSeeOther, "/tasks")
 }
 
 // GET /api/tasks/:id

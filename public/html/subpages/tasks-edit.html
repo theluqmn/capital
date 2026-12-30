@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <title>Capital: Programs</title>
+        <title>Capital: Edit Task</title>
         {{template "_head" .}}
     </head>
     
@@ -13,8 +13,13 @@
         <main class="p-4 w-10/12 mx-auto
         flex flex-col gap-8">
             <section class="flex flex-col gap-1">
-                <h1 class="text-5xl text-white font-semibold">EDIT TASK</h1>
-                <p class="text-2xl text-[rgb(200,200,200)] font-medium">Make edits on an existing task. ID cannot be changed.</p>
+                <h1 class="text-5xl text-white font-semibold">
+                    EDIT TASK
+                </h1>
+                
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Make edits on an existing task. ID cannot be changed.
+                </p>
             </section>
 
             <form id="task-edit-form" class="grid grid-cols-2 gap-4">
@@ -49,7 +54,7 @@
                     <div class="flex flex-row gap-4">
                         <button type="submit" class="w-32 p-1 duration-300
                         text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
-                            SAVE TASK
+                            SAVE
                         </button>
 
                         <button id="tasks-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300
