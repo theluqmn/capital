@@ -42,7 +42,7 @@ func DatabaseNew(path string) (*sql.DB, error) {
 		log.Fatalf("Error creating table: %v", err)
 	}
 
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS programs (id TEXT, name TEXT, directory TEXT, command TEXT, status INT, startup INT);")
+	_, err = db.Exec("CREATE TABLE IF NOT EXISTS programs (id TEXT, name TEXT, directory TEXT, task TEXT, command TEXT, startup INT, status INT);")
 	if err != nil {
 		log.Fatalf("Error creating table: %v", err)
 	}

@@ -31,7 +31,7 @@ func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) e
 // register routes into echo
 func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) {
 	// handlers
-	webHandler := handlers.WebHandlerCreate()
+	webHandler := handlers.WebHandlerCreate(db)
 	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
 	programHandler := handlers.ProgramHandlerCreate(db, programManager, taskManager)
 
@@ -98,7 +98,7 @@ func main() {
 
 	// init other stuff
 	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("public"), "html/*.html", "html/*/*.html"))}
-	programManager := services.NewProgramManager(db)
+	programManager := services.ProgramManagerCreate(db)
 	taskManager := services.TaskManagerCreate(db)
 	services.ResourceMonitor(db)
 

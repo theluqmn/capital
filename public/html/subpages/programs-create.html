@@ -22,20 +22,20 @@
                 </p>
             </section>
 
-            <form action="/api/tasks" method="post"
+            <form action="/api/programs" method="post"
             class="w-1/2 flex flex-col gap-4">
                 <div class="flex flex-col gap-2">
                     <label class="text-[rgb(100,100,100)] text-base font-semibold">ID</label>
                     <input class="p-2 focus:outline-none
                     text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
-                    type="text" name="id" placeholder="backend">
+                    type="text" name="id" placeholder="backend" required>
                 </div>
         
                 <div class="flex flex-col gap-2">
                     <label class="text-[rgb(100,100,100)] text-base font-semibold">NAME</label>
                     <input class="p-2 focus:outline-none
                     text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
-                    type="text" name="name" placeholder="Server Backend">
+                    type="text" name="name" placeholder="Server Backend" required>
                 </div>
         
                 <div class="flex flex-col gap-2">
@@ -46,10 +46,21 @@
                 </div>
 
                 <div class="flex flex-col gap-2">
+                    <label for="program-task" class="text-[rgb(100,100,100)] text-base font-semibold">PRE-RUN TASK (OPTIONAL)</label>
+                    <select id="program-task" name="task" class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                        <option value="">None</option>
+                        {{range .Tasks}}
+                        <option value="{{.Id}}">{{.Name}} ({{.Id}})</option>
+                        {{end}}
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-2">
                     <label class="text-[rgb(100,100,100)] text-base font-semibold">COMMAND</label>
                     <input class="p-2 focus:outline-none
                     text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
-                    type="text" name="command" placeholder="./main">
+                    type="text" name="command" placeholder="./main" required>
                 </div>
         
                 <label class="flex items-center gap-2 text-[rgb(100,100,100)] font-bold cursor-pointer">
@@ -59,12 +70,12 @@
                 </label>
 
                 <div class="flex flex-row gap-4">
-                    <button type="submit" class="w-32 p-1 duration-300
+                    <button type="submit" class="w-32 p-1 duration-300 cursor-pointer
                     text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
                         CREATE
                     </button>
 
-                    <button id="programs-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300
+                    <button id="programs-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300 cursor-pointer
                     text-white bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">
                         CANCEL
                     </button>

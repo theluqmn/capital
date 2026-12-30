@@ -2,16 +2,23 @@
 package handlers
 
 import (
+	"database/sql"
 	"log"
 	"net/http"
+
+	"main/services"
 
 	"github.com/labstack/echo/v5"
 )
 
-type WebHandler struct {}
+type WebHandler struct {
+	db *sql.DB
+}
 
-func WebHandlerCreate() *WebHandler {
-	return &WebHandler{}
+func WebHandlerCreate(db *sql.DB) *WebHandler {
+	return &WebHandler{
+		db: db,
+	}
 }
 
 // /overview
@@ -31,7 +38,14 @@ func (h *WebHandler) RenderPrograms(c *echo.Context) error {
 func (h *WebHandler) RenderProgramsCreate(c *echo.Context) error {
 	log.Printf("[%s] GET /programs/create", c.RealIP())
 
-	return c.Render(http.StatusOK, "programs-create", map[string]any{})
+	tasks, err := services.TaskGet(h.db, "")
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+
+	return c.Render(http.StatusOK, "programs-create", map[string]any{
+		"Tasks": tasks,
+	})
 }
 
 // /tasks

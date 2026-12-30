@@ -1,191 +1,151 @@
-// js for programs.html
+// javascript for /programs
 document.addEventListener("DOMContentLoaded", () => {
-    const buttonStartAll = document.getElementById("programs-start-all");
-    const buttonStopAll = document.getElementById("programs-stop-all");
-    const buttonCreate = document.getElementById("programs-create");
     const tbody = document.getElementById("programs-tbody");
+    const STATUS = {
+        1: { label: "Running", cls: "text-[rgb(49,201,80)]", running: true },
+        "-1": { label: "Error", cls: "text-[rgb(239,68,68)]", running: false },
+        2: { label: "Error", cls: "text-[rgb(239,68,68)]", running: false },
+        0: { label: "Not Running", cls: "text-[rgb(130,130,130)]", running: false },
+    };
 
-    // top bar actions
-    buttonStartAll?.addEventListener("click", () => {
-        runAllProgramsAction("start");
-    });
+    const api = (url, method = "POST") => fetch(url, { method });
 
-    buttonStopAll?.addEventListener("click", () => {
-        runAllProgramsAction("stop");
-    });
+    // get all programs
+    const fetchPrograms = async () => {
+        const res = await fetch("/api/programs");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+    };
 
-    buttonCreate?.addEventListener("click", () => {
-        window.location.href = "/programs/create";
-    });
-
-    // fetch all programs from API
-    async function fetchPrograms() {
-        const response = await fetch("/api/programs");
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+    // start or stop a program
+    const runProgramAction = async (id, action) => {
+        const res = await api(`/api/programs/${encodeURIComponent(id)}/${action}`, "POST");
+        if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            console.error(`Failed to ${action} program "${id}":`, errBody.error || res.statusText);
         }
-        return response.json();
-    }
+    };
 
-    // run an action on a single program (start, stop, delete)
-    async function runProgramAction(id, action, method = "POST") {
-        const response = await fetch(`/api/programs/${encodeURIComponent(id)}/${action}`, {
-            method,
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            console.error(`Failed to ${action} program "${id}":`, errorBody.error || response.statusText);
-        }
-    }
-
-    // run start/stop on all programs
-    async function runAllProgramsAction(action) {
+    // start or stop all programs
+    const runAllProgramsAction = async (action) => {
         try {
             const programs = await fetchPrograms();
-            const targets = programs.filter((program) =>
-                action === "start" ? program.status !== 1 : program.status === 1
-            );
+            const targets = programs.filter((p) => {
+                const s = p.status ?? p.Status;
+                return action === "start" ? s !== 1 : s === 1;
+            });
 
-            await Promise.all(targets.map((program) => runProgramAction(program.id, action)));
+            await Promise.all(targets.map((p) => runProgramAction(p.id ?? p.Id, action)));
             await loadPrograms();
         } catch (err) {
             console.error(`Failed to ${action} all programs:`, err);
         }
-    }
+    };
 
-    // map numeric or string status values to display label + color class
-    function getStatusMeta(status) {
-        if (status === 1 || status === "running" || status === "Running") {
-            return { label: "Running", className: "text-[rgb(49,201,80)]", isRunning: true };
-        }
-        if (status === 2 || status === "error" || status === "Error") {
-            return { label: "Error", className: "text-[rgb(239,68,68)]", isRunning: false };
-        }
-        return { label: "Not Running", className: "text-[rgb(130,130,130)]", isRunning: false };
-    }
-
-    function createActionLink(label, className, onClick) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = label;
-        btn.className = `cursor-pointer hover:underline whitespace-nowrap ${className}`;
-        btn.addEventListener("click", onClick);
-        return btn;
-    }
-
-    function createDivider() {
-        const sep = document.createElement("span");
-        sep.textContent = "|";
-        sep.className = "text-[rgb(70,70,70)] select-none";
-        return sep;
-    }
-
-    // render rows matching the target table design
-    function renderRows(programs) {
-        if (!tbody) return;
-        tbody.innerHTML = "";
-    
-        if (!Array.isArray(programs) || programs.length === 0) {
-            const emptyRow = document.createElement("tr");
-            const cell = document.createElement("td");
-            cell.colSpan = 5;
-            cell.className = "py-3 px-3 text-[rgb(100,100,100)] whitespace-nowrap";
-            cell.textContent = "No programs found";
-            emptyRow.appendChild(cell);
-            tbody.appendChild(emptyRow);
+    // delete a program
+    const deleteProgram = async (id) => {
+        if (!window.confirm(`Confirm deletion of program "${id}"?`)) {
             return;
         }
-    
+
+        const res = await api(`/api/programs/${encodeURIComponent(id)}`, "DELETE");
+        if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            console.error(`Failed to delete program "${id}":`, errBody.error || res.statusText);
+        }
+        await loadPrograms();
+    };
+
+    const btn = (text, cls, onClick) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.textContent = text;
+        el.className = `cursor-pointer hover:underline whitespace-nowrap ${cls}`;
+        el.onclick = onClick;
+        return el;
+    };
+
+    const sep = () => Object.assign(document.createElement("span"), {
+        textContent: "|",
+        className: "text-[rgb(70,70,70)] select-none",
+    });
+
+    // render table rows
+    const renderRows = (programs) => {
+        if (!tbody) return;
+        tbody.innerHTML = "";
+
+        if (!Array.isArray(programs) || programs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-3 px-3 text-[rgb(100,100,100)]">No programs found</td></tr>`;
+            return;
+        }
+
         for (const program of programs) {
-            const programId = program.id ?? program.Id ?? "";
-            const programName = program.name ?? program.Name ?? "";
-            const directory = program.directory ?? program.Directory ?? "";
-            const statusMeta = getStatusMeta(program.status ?? program.Status);
-    
+            const id = program.id ?? program.Id ?? "";
+            const name = program.name ?? program.Name ?? "";
+            const dir = program.directory ?? program.Directory ?? "";
+            const st = STATUS[program.status ?? program.Status] ?? STATUS[0];
+
             const tr = document.createElement("tr");
             tr.className = "hover:bg-[rgb(26,26,26)] transition-colors";
-    
-            const idTd = document.createElement("td");
-            idTd.className = "py-2.5 px-3 text-left text-white whitespace-nowrap text-medium";
-            idTd.textContent = programId;
-    
-            const nameTd = document.createElement("td");
-            nameTd.className = "py-2.5 px-3 text-left text-[rgb(220,220,220)] text-medium whitespace-nowrap";
-            nameTd.textContent = programName;
-    
-            const dirTd = document.createElement("td");
-            dirTd.className = "py-2.5 px-3 text-left text-[rgb(220,220,220)] text-medium whitespace-nowrap";
-            dirTd.textContent = directory;
-    
-            const statusTd = document.createElement("td");
-            statusTd.className = `py-2.5 px-3 text-left text-medium whitespace-nowrap ${statusMeta.className}`;
-            statusTd.textContent = statusMeta.label;
-    
-            const actionsTd = document.createElement("td");
-            actionsTd.className = "py-2.5 px-3 text-right text-medium whitespace-nowrap";
-    
-            const actionsWrap = document.createElement("div");
-            actionsWrap.className = "inline-flex flex-row items-center justify-end gap-2.5 whitespace-nowrap";
-    
-            const toggleAction = statusMeta.isRunning
-            ? createActionLink("Stop", "text-[rgb(239,68,68)]", async () => {
-                    await runProgramAction(programId, "stop");
+            tr.innerHTML = `
+                <td class="py-2.5 px-3 text-left text-white whitespace-nowrap">${id}</td>
+                <td class="py-2.5 px-3 text-left text-[rgb(220,220,220)] whitespace-nowrap">${name}</td>
+                <td class="py-2.5 px-3 text-left text-[rgb(220,220,220)] whitespace-nowrap">${dir}</td>
+                <td class="py-2.5 px-3 text-left whitespace-nowrap ${st.cls}">${st.label}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap"></td>
+            `;
+
+            const actions = document.createElement("div");
+            actions.className = "inline-flex items-center justify-end gap-2.5 whitespace-nowrap";
+
+            const toggle = st.running
+                ? btn("Stop", "text-[rgb(239,68,68)]", async () => {
+                    await runProgramAction(id, "stop");
                     await loadPrograms();
                 })
-            : createActionLink("Start", "text-[rgb(49,201,80)]", async () => {
-                    await runProgramAction(programId, "start");
+                : btn("Start", "text-[rgb(49,201,80)]", async () => {
+                    await runProgramAction(id, "start");
                     await loadPrograms();
                 });
-    
-            const logsAction = createActionLink("Logs", "text-[rgb(96,165,250)]", () => {
-                window.location.href = `/programs/${encodeURIComponent(programId)}/logs`;
+
+            const logs = btn("Logs", "text-[rgb(96,165,250)]", () => {
+                location.href = `/programs/${encodeURIComponent(id)}/logs`;
             });
-    
-            const editAction = createActionLink("Edit", "text-[rgb(210,210,210)]", () => {
-                window.location.href = `/programs/${encodeURIComponent(programId)}/edit`;
+
+            const edit = btn("Edit", "text-[rgb(210,210,210)]", () => {
+                location.href = `/programs/${encodeURIComponent(id)}/edit`;
             });
-    
-            const deleteAction = createActionLink("Delete", "text-[rgb(210,210,210)]", async () => {
-                await runProgramAction(programId, "delete", "DELETE");
-                await loadPrograms();
-            });
-    
-            actionsWrap.append(
-                toggleAction,
-                createDivider(),
-                logsAction,
-                createDivider(),
-                editAction,
-                createDivider(),
-                deleteAction
+
+            const del = btn(
+                "Delete",
+                "transition-colors duration-300 text-[rgb(210,210,210)] hover:text-[rgb(239,68,68)]",
+                () => deleteProgram(id)
             );
-    
-            actionsTd.appendChild(actionsWrap);
-            tr.append(idTd, nameTd, dirTd, statusTd, actionsTd);
+
+            actions.append(toggle, sep(), logs, sep(), edit, sep(), del);
+            tr.lastElementChild.appendChild(actions);
             tbody.appendChild(tr);
         }
-    }
+    };
 
-
-    // load and display programs
-    async function loadPrograms() {
+    // load all programs
+    const loadPrograms = async () => {
         try {
-            const programs = await fetchPrograms();
-            renderRows(programs);
+            renderRows(await fetchPrograms());
         } catch (err) {
             console.error("Failed to fetch programs:", err);
-            if (!tbody) return;
-            tbody.innerHTML = "";
-            const errRow = document.createElement("tr");
-            const errCell = document.createElement("td");
-            errCell.colSpan = 5;
-            errCell.className = "py-3 px-5 text-[rgb(255,90,90)] text-medium whitespace-nowrap";
-            errCell.textContent = "Failed to load programs";
-            errRow.appendChild(errCell);
-            tbody.appendChild(errRow);
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-3 px-5 text-[rgb(255,90,90)]">Failed to load programs</td></tr>`;
+            }
         }
-    }
+    };
+
+    document.getElementById("programs-start-all")?.addEventListener("click", () => runAllProgramsAction("start"));
+    document.getElementById("programs-stop-all")?.addEventListener("click", () => runAllProgramsAction("stop"));
+    document.getElementById("programs-create")?.addEventListener("click", () => {
+        location.href = "/programs/create";
+    });
 
     loadPrograms();
 });
