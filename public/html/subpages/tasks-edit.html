@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        <title>Capital: Edit Task</title>
+        <title>Capital: Edit a Task</title>
         {{template "_head" .}}
     </head>
     
@@ -22,42 +22,43 @@
                 </p>
             </section>
 
-            <form id="task-edit-form" class="grid grid-cols-2 gap-4">
+            <form id="task-edit-form" data-id="{{.Task.Id}}" class="grid grid-cols-2 gap-4">
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-2">
                         <label class="text-[rgb(100,100,100)] text-base font-semibold">ID</label>
                         <input id="task-id" class="p-2 focus:outline-none
                         text-[rgb(140,140,140)] text-lg bg-[rgb(15,15,15)] border-2 border-[rgb(40,40,40)] rounded-md cursor-not-allowed"
-                        type="text" name="id" placeholder="project_updater" disabled>
+                        type="text" name="id" value="{{.Task.Id}}" placeholder="project_updater" disabled>
                     </div>
             
                     <div class="flex flex-col gap-2">
                         <label class="text-[rgb(100,100,100)] text-base font-semibold">NAME</label>
                         <input id="task-name" class="p-2 focus:outline-none
                         text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
-                        type="text" name="name" placeholder="Project updater">
+                        type="text" name="name" value="{{.Task.Name}}" placeholder="Project updater">
                     </div>
             
                     <div class="flex flex-col gap-2">
                         <label class="text-[rgb(100,100,100)] text-base font-semibold">DIRECTORY</label>
                         <input id="task-directory" class="p-2 focus:outline-none
                         text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
-                        type="text" name="directory" placeholder="root/projects/updater">
+                        type="text" name="directory" value="{{.Task.Directory}}" placeholder="root/projects/updater">
                     </div>
             
                     <label class="flex items-center gap-2 text-[rgb(100,100,100)] font-bold cursor-pointer">
                         RUN ON STARTUP
                         <input id="task-startup" type="checkbox" name="startup" value="1"
+                        {{if eq .Task.Startup 1}}checked{{end}}
                         class="w-4 h-4 accent-[rgb(31,255,83)]">
                     </label>
 
                     <div class="flex flex-row gap-4">
-                        <button type="submit" class="w-32 p-1 duration-300
+                        <button type="submit" class="w-32 p-1 duration-300 cursor-pointer
                         text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
                             SAVE
                         </button>
 
-                        <button id="tasks-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300
+                        <button id="tasks-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300 cursor-pointer
                         text-white bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">
                             CANCEL
                         </button>
@@ -67,12 +68,12 @@
                 <div class="flex flex-col gap-2">
                     <label class="text-[rgb(100,100,100)] text-base font-semibold">COMMANDS</label>
                     <textarea id="task-commands" name="commands" placeholder="git pull&#10;go build" class="flex-1 min-h-40 p-2 focus:outline-none
-                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md resize-y"></textarea>
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md resize-y">{{.Task.Commands}}</textarea>
                 </div>
             </form>
         </main>
 
-        <script src="/js/tasks-edit.js"></script>
+        <script src="/js/tasks-edit.js" defer></script>
     </body>
 </html>
 {{end}}

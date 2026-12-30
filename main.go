@@ -53,6 +53,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	
 	e.GET("/programs", webHandler.RenderPrograms)
 	e.GET("/programs/create", webHandler.RenderProgramsCreate)
+	e.GET("/programs/:id/edit", webHandler.RenderProgramsEdit)
 
 	e.GET("/tasks", webHandler.RenderTasks)
 	e.GET("/tasks/create", webHandler.RenderTasksCreate)

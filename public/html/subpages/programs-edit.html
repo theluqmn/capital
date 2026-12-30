@@ -1,0 +1,89 @@
+{{define "programs-edit"}}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Capital: Edit a Program</title>
+        {{template "_head" .}}
+    </head>
+    
+    <body
+    class="flex flex-col gap-4 bg-[rgb(9,9,11)] font-mono min-h-screen">
+        {{template "_header" .}}
+        
+        <main class="p-4 w-10/12 mx-auto
+        flex flex-col gap-8">
+            <section class="flex flex-col gap-1">
+                <h1 class="text-5xl text-white font-semibold">
+                    EDIT PROGRAM
+                </h1>
+                
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Make edits on an existing program. ID cannot be changed.
+                </p>
+            </section>
+
+            <form id="program-edit-form" data-id="{{.Program.Id}}" class="w-1/2 flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">ID</label>
+                    <input id="program-id" class="p-2 focus:outline-none
+                    text-[rgb(140,140,140)] text-lg bg-[rgb(15,15,15)] border-2 border-[rgb(40,40,40)] rounded-md cursor-not-allowed"
+                    type="text" name="id" value="{{.Program.Id}}" disabled>
+                </div>
+        
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">NAME</label>
+                    <input id="program-name" class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="name" value="{{.Program.Name}}" placeholder="Server Backend" required>
+                </div>
+        
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">DIRECTORY</label>
+                    <input id="program-directory" class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="directory" value="{{.Program.Directory}}" placeholder="root/projects/server">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="program-task" class="text-[rgb(100,100,100)] text-base font-semibold">PRE-RUN TASK (OPTIONAL)</label>
+                    <select id="program-task" name="task" class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                        <option value="">None</option>
+                        {{range .Tasks}}
+                        <option value="{{.Id}}" {{if eq .Id $.Program.Task}}selected{{end}}>{{.Name}} ({{.Id}})</option>
+                        {{end}}
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-[rgb(100,100,100)] text-base font-semibold">COMMAND</label>
+                    <input id="program-command" class="p-2 focus:outline-none
+                    text-white text-lg bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md"
+                    type="text" name="command" value="{{.Program.Command}}" placeholder="./main" required>
+                </div>
+        
+                <label class="flex items-center gap-2 text-[rgb(100,100,100)] font-bold cursor-pointer">
+                    RUN ON STARTUP
+                    <input id="program-startup" type="checkbox" name="startup" value="1"
+                    {{if eq .Program.Startup 1}}checked{{end}}
+                    class="w-4 h-4 accent-[rgb(31,255,83)]">
+                </label>
+
+                <div class="flex flex-row gap-4">
+                    <button type="submit" class="w-32 p-1 duration-300 cursor-pointer
+                    text-white text-center bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
+                        SAVE
+                    </button>
+
+                    <button id="programs-cancel" type="button" onclick="history.back()" class="w-32 p-1 duration-300 cursor-pointer
+                    text-white bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">
+                        CANCEL
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <script src="/js/programs-edit.js" defer></script>
+    </body>
+</html>
+{{end}}

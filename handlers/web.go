@@ -54,6 +54,29 @@ func (h *WebHandler) RenderProgramsCreate(c *echo.Context) error {
 		"Tasks": tasks,
 	})
 }
+// /programs/:id/edit
+func (h *WebHandler) RenderProgramsEdit(c *echo.Context) error {
+	id := c.Param("id")
+	log.Printf("[%s] GET /programs/%s/edit", c.RealIP(), id)
+
+	programs, err := services.ProgramGet(h.db, id)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	if len(programs) == 0 {
+		return c.JSON(http.StatusNotFound, map[string]string{"error": "program not found"})
+	}
+
+	tasks, err := services.TaskGet(h.db, "")
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+
+	return c.Render(http.StatusOK, "programs-edit", map[string]any{
+		"Program": programs[0],
+		"Tasks":   tasks,
+	})
+}
 
 // /tasks
 func (h *WebHandler) RenderTasks(c *echo.Context) error {
@@ -74,9 +97,20 @@ func (h *WebHandler) RenderTasksCreate(c *echo.Context) error {
 
 	return c.Render(http.StatusOK, "tasks-create", map[string]any{})
 }
-// /tasks/edit
+// /tasks/:id/edit
 func (h *WebHandler) RenderTasksEdit(c *echo.Context) error {
-	log.Printf("[%s] GET /tasks/:id/edit", c.RealIP())
+	id := c.Param("id")
+	log.Printf("[%s] GET /tasks/%s/edit", c.RealIP(), id)
 
-	return c.Render(http.StatusOK, "tasks-edit", map[string]any{})
+	tasks, err := services.TaskGet(h.db, id)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+	if len(tasks) == 0 {
+		return c.JSON(http.StatusNotFound, map[string]string{"error": "task not found"})
+	}
+
+	return c.Render(http.StatusOK, "tasks-edit", map[string]any{
+		"Task": tasks[0],
+	})
 }
