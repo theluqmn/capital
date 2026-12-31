@@ -34,33 +34,39 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	webHandler := handlers.WebHandlerCreate(db)
 	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
 	programHandler := handlers.ProgramHandlerCreate(db, programManager, taskManager)
+	authenticationHandler := handlers.AuthenticationHandlerCreate(db, webHandler, os.Getenv("COOKIE_SECURE") == "true")
 
 	// redirects
 	e.GET("", func(c *echo.Context) error {
 		return c.Redirect(http.StatusPermanentRedirect, "/overview")
 	})
-	
+
 	// public routes
+	e.GET("/login", authenticationHandler.LoginGet)
+	e.POST("/login", authenticationHandler.Login)
+	e.POST("/logout", authenticationHandler.Logout)
+
 	e.Any("/ping", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "pong!")
 	})
-	
+
 	e.Static("/assets", "public/assets")
 	e.Static("/js", "public/js")
 
-	// render HTML
-	e.GET("/overview", webHandler.RenderOverview)
-	
-	e.GET("/programs", webHandler.RenderPrograms)
-	e.GET("/programs/create", webHandler.RenderProgramsCreate)
-	e.GET("/programs/:id/edit", webHandler.RenderProgramsEdit)
+	// protected HTML routes
+	dash := e.Group("", authenticationHandler.RequireAuthentication)
+	dash.GET("/overview", webHandler.RenderOverview)
 
-	e.GET("/tasks", webHandler.RenderTasks)
-	e.GET("/tasks/create", webHandler.RenderTasksCreate)
-	e.GET("/tasks/:id/edit", webHandler.RenderTasksEdit)
+	dash.GET("/programs", webHandler.RenderPrograms)
+	dash.GET("/programs/create", webHandler.RenderProgramsCreate)
+	dash.GET("/programs/:id/edit", webHandler.RenderProgramsEdit)
 
-	// API routes
-	api := e.Group("/api")
+	dash.GET("/tasks", webHandler.RenderTasks)
+	dash.GET("/tasks/create", webHandler.RenderTasksCreate)
+	dash.GET("/tasks/:id/edit", webHandler.RenderTasksEdit)
+
+	// protected API routes
+	api := e.Group("/api", authenticationHandler.RequireAuthentication)
 
 	api.GET("/programs", programHandler.ProgramList)
 	api.GET("/programs/:id", programHandler.ProgramGet)
@@ -113,7 +119,7 @@ func startOnStartup(db *sql.DB, programManager *services.ProgramManager, taskMan
 
 		for _, p := range programs {
 			if p.Startup == 1 && programManager != nil {
-				log.Printf("Startup: satrtup program %q (%s)", p.Name, p.Id)
+				log.Printf("Startup: program %q (%s)", p.Name, p.Id)
 				if err := programManager.ProgramStart(p.Id, taskManager); err != nil {
 					log.Printf("Startup: failed to start program %q: %v", p.Id, err)
 				}
@@ -140,6 +146,7 @@ func main() {
 	programManager := services.ProgramManagerCreate(db)
 	taskManager := services.TaskManagerCreate(db)
 	services.ResourceMonitor(db)
+	services.SessionCleanupExpired(db)
 
 	// init echo
 	e := echo.New()

@@ -1,0 +1,43 @@
+{{define "login"}}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Capital: Login</title>
+        {{template "_head" .}}
+    </head>
+
+    <body class="flex flex-col justify-center items-center bg-[rgb(9,9,11)] font-mono min-h-screen p-4">
+        <div class="w-full max-w-md flex flex-col gap-6 bg-[rgb(15,15,18)] border-2 border-[rgb(40,40,45)] rounded-md p-6">
+            <div class="flex flex-col gap-1">
+                <h1 class="text-3xl text-white font-semibold">CAPITAL LOGIN</h1>
+                <p class="text-sm text-[rgb(180,180,180)]">Authentication required to access the Capital.</p>
+            </div>
+
+            {{if .Error}}
+            <div class="p-3 text-sm text-red-300 bg-red-950/60 border border-red-700 rounded-md">
+                {{.Error}}
+            </div>
+            {{end}}
+
+            <form action="/login" method="post" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="username" class="text-[rgb(140,140,140)] text-sm font-semibold">USERNAME</label>
+                    <input id="username" name="username" type="text" autocomplete="username" required
+                        class="p-2 focus:outline-none text-white text-base bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="password" class="text-[rgb(140,140,140)] text-sm font-semibold">PASSWORD</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                        class="p-2 focus:outline-none text-white text-base bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                </div>
+
+                <button type="submit"
+                    class="w-full py-2 duration-300 cursor-pointer text-white font-semibold bg-[rgb(0,64,15)] hover:bg-[rgb(0,100,23)] border-2 border-[rgb(31,255,83)] rounded-md">
+                    SIGN IN
+                </button>
+            </form>
+        </div>
+    </body>
+</html>
+{{end}}

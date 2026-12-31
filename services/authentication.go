@@ -24,6 +24,7 @@ func hashToken(rawToken string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// generate session token
 func generateSessionToken() (rawToken string, tokenHash string, err error) {
 	buffer := make([]byte, 32)
 	if _, err := rand.Read(buffer); err != nil {
@@ -51,11 +52,11 @@ func AdminCreate(db *sql.DB, username string, password string) error {
 	return nil
 }
 
-// // AdminCount returns how many admin accounts exist.
+// count existing admin accounts
 // func AdminCount(db *sql.DB) (int, error) {
 // 	var count int
 // 	if err := db.QueryRow("SELECT COUNT(*) FROM admins;").Scan(&count); err != nil {
-// 		return 0, err
+// 		return 0, fmt.Errorf("Error counting admins: %w", err)
 // 	}
 // 	return count, nil
 // }
@@ -68,17 +69,17 @@ func AdminAuthenticate(db *sql.DB, username string, password string) (string, er
 	err := db.QueryRow(
 		"SELECT username, password FROM admins WHERE username = ?;",
 		username,
-	).Scan(&storedUser, storedHash)
+	).Scan(&storedUser, &storedHash)
 	if errors.Is(err, sql.ErrNoRows) {
-		// dummy compare
+		// dummy compare to keep response timing consistent
 		_ = bcrypt.CompareHashAndPassword([]byte("$2a$10$7EqJtq98hPqEX7fNZaFWoOHi7b2z9x9V3K6q8J2yG4mP1nR5sT8uW"), []byte(password))
 		return "", ErrInvalidCredentials
 	}
 	if err != nil {
-		return "", fmt.Errorf("Error quering admins: %w", err)
+		return "", fmt.Errorf("Error querying admins: %w", err)
 	}
 
-	if err :=bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(password)); err != nil {
+	if err := bcrypt.CompareHashAndPassword([]byte(storedHash), []byte(password)); err != nil {
 		return "", ErrInvalidCredentials
 	}
 
@@ -99,7 +100,7 @@ func SessionCreate(db *sql.DB, username string, ttl time.Duration) (rawToken str
 		"INSERT INTO sessions (token_hash, username, expires_at, created_at) VALUES (?,?,?,?);",
 		tokenHash, username, expiresAt.Unix(), now.Unix(),
 	); err != nil {
-		return "", time.Time{}, fmt.Errorf("insert session: %w", err)
+		return "", time.Time{}, fmt.Errorf("Error inserting session: %w", err)
 	}
 
 	return rawToken, expiresAt, nil
@@ -121,7 +122,7 @@ func SessionValidate(db *sql.DB, rawToken string) (string, bool, error) {
 		return "", false, nil
 	}
 	if err != nil {
-		return "", false, fmt.Errorf("Error quering sessions: %w", err)
+		return "", false, fmt.Errorf("Error querying sessions: %w", err)
 	}
 
 	if expiresAt <= nowUnix {
@@ -144,13 +145,13 @@ func SessionDelete(db *sql.DB, rawToken string) error {
 	return nil
 }
 
-// delete expired sessions from SQLite
+// delete expired sessions from database
 func SessionCleanupExpired(db *sql.DB) error {
 	if _, err := db.Exec(
-		"DELETE FROM sessions WHERE expires_at <= ?",
+		"DELETE FROM sessions WHERE expires_at <= ?;",
 		time.Now().UTC().Unix(),
 	); err != nil {
-		return err
+		return fmt.Errorf("Error cleaning up expired sessions: %w", err)
 	}
 
 	return nil

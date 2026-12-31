@@ -21,6 +21,15 @@ func WebHandlerCreate(db *sql.DB) *WebHandler {
 	}
 }
 
+// /login
+func (h *WebHandler) RenderLogin(c *echo.Context, errorMsg string) error {
+	log.Printf("[%s] GET /login", c.RealIP())
+
+	return c.Render(http.StatusOK, "login", map[string]any{
+		"Error": errorMsg,
+	})
+}
+
 // /overview
 func (h *WebHandler) RenderOverview(c *echo.Context) error {
 	log.Printf("[%s] GET /overview", c.RealIP())
