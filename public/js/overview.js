@@ -113,19 +113,25 @@ document.addEventListener("DOMContentLoaded", () => {
         .catch(() => {});
 
     const basePath = location.pathname.startsWith("/capital") ? "/capital" : "";
-
-    fetch(`${basePath}/api/resources/info`, { credentials: "same-origin" })
     
     const connect = () => {
         const proto = location.protocol === "https:" ? "wss:" : "ws:";
         const ws = new WebSocket(`${proto}//${location.host}${basePath}/api/resources/ws`);
         
         ws.onmessage = (e) => {
+            console.log("WS message:", e.data);
             try {
                 const payload = JSON.parse(e.data);
-                if (!payload.error) renderAll(payload);
-            } catch (_) {}
+                if (!payload.error) {
+                    renderAll(payload);
+                } else {
+                    console.error("WS error payload:", payload.error);
+                }
+            } catch (err) {
+                console.error("WS parse error:", err);
+            }
         };
+
         ws.onclose = () => setTimeout(connect, 2000);
         ws.onerror = () => ws.close();
     };
