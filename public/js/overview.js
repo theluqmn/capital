@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateMetric("mem", series.mem[0]);
     updateMetric("disk", series.disk[0]);
 
-    fetch("/api/resources/info", { credentials: "same-origin" })
+    fetch("/capital/api/resources/info", { credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
             if (!data) return;
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const connect = () => {
         const proto = location.protocol === "https:" ? "wss:" : "ws:";
-        const ws = new WebSocket(`${proto}//${location.host}/api/resources/ws`);
+        const ws = new WebSocket(`/capital/api/resources/ws`);
         ws.onmessage = (e) => {
             try {
                 const payload = JSON.parse(e.data);

@@ -78,7 +78,7 @@ func (h *ProgramHandler) ProgramCreate(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
-	return c.JSON(http.StatusCreated, map[string]string{"status": "created", "id": request.Id})
+	return c.Redirect(http.StatusSeeOther, "/capital/programs")
 }
 
 // PATCH /api/programs/:id

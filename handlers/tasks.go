@@ -58,7 +58,7 @@ func (h *TaskHandler) TaskCreate(c *echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}
 
-	return c.Redirect(http.StatusSeeOther, "/tasks")
+	return c.Redirect(http.StatusSeeOther, "/capital/tasks")
 }
 
 // GET /api/tasks/:id

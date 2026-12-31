@@ -8,23 +8,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const navSettingsButton = document.getElementById("nav-settings");
 
     const navItems = [
-        { id: "nav-overview", path: "/overview" },
-        { id: "nav-programs", path: "/programs" },
-        { id: "nav-tasks", path: "/tasks" },
-        { id: "nav-terminals", path: "/terminals" },
+        { id: "nav-overview", path: "/capital/overview" },
+        { id: "nav-programs", path: "/capital/programs" },
+        { id: "nav-tasks", path: "/capital/tasks" },
+        { id: "nav-terminals", path: "/capital/terminals" },
         { id: "nav-files", path: "/files" },
-        { id: "nav-settings", path: "/settings" },
+        { id: "nav-settings", path: "/capital/settings" },
     ];
     
     const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
 
     // make the buttons clicky click
-    navOverviewButton?.addEventListener("click", () => { window.location.href = "/overview"; });
-    navProgramsButton?.addEventListener("click", () => { window.location.href = "/programs"; });
-    navTasksButton?.addEventListener("click", () => { window.location.href = "/tasks"; });
-    navTerminalsButton?.addEventListener("click", () => { window.location.href = "/terminals"; });
-    navFilesButton?.addEventListener("click", () => { window.location.href = "/files"; });
-    navSettingsButton?.addEventListener("click", () => { window.location.href = "/settings"; });
+    navOverviewButton?.addEventListener("click", () => { window.location.href = "/capital/overview"; });
+    navProgramsButton?.addEventListener("click", () => { window.location.href = "/capital/programs"; });
+    navTasksButton?.addEventListener("click", () => { window.location.href = "/capital/tasks"; });
+    navTerminalsButton?.addEventListener("click", () => { window.location.href = "/capital/terminals"; });
+    navFilesButton?.addEventListener("click", () => { window.location.href = "/capital/files"; });
+    navSettingsButton?.addEventListener("click", () => { window.location.href = "/capital/settings"; });
 
     // check if in a corresponding page(s)
     for (const { id, path } of navItems) {

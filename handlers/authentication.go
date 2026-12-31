@@ -73,7 +73,7 @@ func (h *AuthenticationHandler) sessionCookieClear(c *echo.Context) {
 func (h *AuthenticationHandler) LoginGet(c *echo.Context) error {
 	if cookie, err := c.Cookie(SessionCookieName); err == nil && cookie.Value != "" {
 		if _, valid, err := services.SessionValidate(h.db, cookie.Value); err == nil && valid {
-			return c.Redirect(http.StatusSeeOther, "/overview")
+			return c.Redirect(http.StatusSeeOther, "/capital/overview")
 		}
 	}
 
@@ -109,7 +109,8 @@ func (h *AuthenticationHandler) Login(c *echo.Context) error {
 
 	h.sessionCookieSet(c, rawToken, expiresAt)
 	log.Printf("[%s] User %q logged in", c.RealIP(), authedUser)
-	return c.Redirect(http.StatusSeeOther, "/overview")
+	
+	return c.Redirect(http.StatusSeeOther, "/capital/overview")
 }
 
 // POST /logout
@@ -123,7 +124,7 @@ func (h *AuthenticationHandler) Logout(c *echo.Context) error {
 	}
 
 	h.sessionCookieClear(c)
-	return c.Redirect(http.StatusSeeOther, "/login")
+	return c.Redirect(http.StatusSeeOther, "/capital/login")
 }
 
 // protects routes that requires authentication
@@ -136,7 +137,7 @@ func (h *AuthenticationHandler) RequireAuthentication(next echo.HandlerFunc) ech
 			if isAPI {
 				return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			}
-			return c.Redirect(http.StatusSeeOther, "/login")
+			return c.Redirect(http.StatusSeeOther, "/capital/login")
 		}
 
 		username, valid, err := services.SessionValidate(h.db, cookie.Value)
@@ -145,14 +146,14 @@ func (h *AuthenticationHandler) RequireAuthentication(next echo.HandlerFunc) ech
 			if isAPI {
 				return c.JSON(http.StatusInternalServerError, map[string]string{"error": "session check failed"})
 			}
-			return c.Redirect(http.StatusSeeOther, "/login")
+			return c.Redirect(http.StatusSeeOther, "/capital/login")
 		}
 		if !valid {
 			h.sessionCookieClear(c)
 			if isAPI {
 				return c.JSON(http.StatusUnauthorized, map[string]string{"error": "session expired or invalid"})
 			}
-			return c.Redirect(http.StatusSeeOther, "/login")
+			return c.Redirect(http.StatusSeeOther, "/capital/login")
 		}
 
 		ctx := context.WithValue(c.Request().Context(), AuthUserContextKey, username)

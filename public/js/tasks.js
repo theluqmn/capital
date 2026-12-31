@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const api = (url, method = "POST") => fetch(url, { method });
 
     const runTaskAction = async (id, action) => {
-        const res = await api(`/api/tasks/${encodeURIComponent(id)}/${action}`, "POST");
+        const res = await api(`/capital/api/tasks/${encodeURIComponent(id)}/${action}`, "POST");
         if (!res.ok) console.error(`Failed to ${action} task "${id}"`);
         location.reload();
     };
@@ -18,14 +18,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }))
             .filter((item) => item.id && (action === "run" ? item.status !== 1 : item.status === 1));
 
-        await Promise.all(targets.map((item) => api(`/api/tasks/${encodeURIComponent(item.id)}/${action}`, "POST")));
+        await Promise.all(targets.map((item) => api(`/capital/api/tasks/${encodeURIComponent(item.id)}/${action}`, "POST")));
         location.reload();
     };
 
     const deleteTask = async (id) => {
         if (!window.confirm(`Confirm deletion of task "${id}"?`)) return;
 
-        const res = await api(`/api/tasks/${encodeURIComponent(id)}`, "DELETE");
+        const res = await api(`/capital/api/tasks/${encodeURIComponent(id)}`, "DELETE");
         if (!res.ok) console.error(`Failed to delete task "${id}"`);
         location.reload();
     };
@@ -44,6 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("tasks-start-all")?.addEventListener("click", () => runAllTasksAction("run"));
     document.getElementById("tasks-stop-all")?.addEventListener("click", () => runAllTasksAction("stop"));
     document.getElementById("tasks-create")?.addEventListener("click", () => {
-        location.href = "/tasks/create";
+        location.href = "/capital/tasks/create";
     });
 });

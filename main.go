@@ -37,24 +37,24 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	authenticationHandler := handlers.AuthenticationHandlerCreate(db, webHandler, os.Getenv("COOKIE_SECURE") == "true")
 
 	// redirects
-	e.GET("", func(c *echo.Context) error {
-		return c.Redirect(http.StatusPermanentRedirect, "/overview")
+	e.GET("/capital", func(c *echo.Context) error {
+		return c.Redirect(http.StatusPermanentRedirect, "/capital/overview")
 	})
 
 	// public routes
-	e.GET("/login", authenticationHandler.LoginGet)
-	e.POST("/login", authenticationHandler.Login)
-	e.POST("/logout", authenticationHandler.Logout)
+	e.GET("/capital/login", authenticationHandler.LoginGet)
+	e.POST("/capital/login", authenticationHandler.Login)
+	e.POST("/capital/logout", authenticationHandler.Logout)
 
-	e.Any("/ping", func(c *echo.Context) error {
+	e.Any("/capital/ping", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "pong!")
 	})
 
-	e.Static("/assets", "public/assets")
-	e.Static("/js", "public/js")
+	e.Static("/capital/assets", "public/assets")
+	e.Static("/capital/js", "public/js")
 
 	// protected HTML routes
-	dash := e.Group("", authenticationHandler.RequireAuthentication)
+	dash := e.Group("/capital", authenticationHandler.RequireAuthentication)
 	dash.GET("/overview", webHandler.RenderOverview)
 	dash.GET("/settings", webHandler.RenderSettings)
 
@@ -67,7 +67,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	dash.GET("/tasks/:id/edit", webHandler.RenderTasksEdit)
 
 	// protected API routes
-	api := e.Group("/api", authenticationHandler.RequireAuthentication)
+	api := e.Group("/capital/api", authenticationHandler.RequireAuthentication)
 
 	api.GET("/programs", programHandler.ProgramList)
 	api.GET("/programs/:id", programHandler.ProgramGet)

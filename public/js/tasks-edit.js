@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         try {
-            const res = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+            const res = await fetch(`/capital/api/tasks/${encodeURIComponent(taskId)}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            window.location.href = "/tasks";
+            window.location.href = "/capital/tasks";
         } catch (err) {
             console.error("Error updating task:", err);
         }

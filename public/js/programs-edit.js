@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         try {
-            const res = await fetch(`/api/programs/${encodeURIComponent(programId)}`, {
+            const res = await fetch(`/capital/api/programs/${encodeURIComponent(programId)}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            window.location.href = "/programs";
+            window.location.href = "/capital/programs";
         } catch (err) {
             console.error("Error updating program:", err);
         }

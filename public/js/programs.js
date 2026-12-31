@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const api = (url, method = "POST") => fetch(url, { method });
 
     const runProgramAction = async (id, action) => {
-        const res = await api(`/api/programs/${encodeURIComponent(id)}/${action}`, "POST");
+        const res = await api(`/capital/api/programs/${encodeURIComponent(id)}/${action}`, "POST");
         if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
             console.error(`Failed to ${action} program "${id}":`, errBody.error || res.statusText);
@@ -21,14 +21,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }))
             .filter((item) => item.id && (action === "start" ? item.status !== 1 : item.status === 1));
 
-        await Promise.all(targets.map((item) => api(`/api/programs/${encodeURIComponent(item.id)}/${action}`, "POST")));
+        await Promise.all(targets.map((item) => api(`/capital/api/programs/${encodeURIComponent(item.id)}/${action}`, "POST")));
         location.reload();
     };
 
     const deleteProgram = async (id) => {
         if (!window.confirm(`Confirm deletion of program "${id}"?`)) return;
 
-        const res = await api(`/api/programs/${encodeURIComponent(id)}`, "DELETE");
+        const res = await api(`/capital/api/programs/${encodeURIComponent(id)}`, "DELETE");
         if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
             console.error(`Failed to delete program "${id}":`, errBody.error || res.statusText);
@@ -50,6 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("programs-start-all")?.addEventListener("click", () => runAllProgramsAction("start"));
     document.getElementById("programs-stop-all")?.addEventListener("click", () => runAllProgramsAction("stop"));
     document.getElementById("programs-create")?.addEventListener("click", () => {
-        location.href = "/programs/create";
+        location.href = "/capital/programs/create";
     });
 });
