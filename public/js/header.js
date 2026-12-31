@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { id: "nav-programs", path: "/capital/programs" },
         { id: "nav-tasks", path: "/capital/tasks" },
         { id: "nav-terminals", path: "/capital/terminals" },
-        { id: "nav-files", path: "/files" },
+        { id: "nav-files", path: "/capital/files" },
         { id: "nav-settings", path: "/capital/settings" },
     ];
     
