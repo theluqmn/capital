@@ -129,7 +129,7 @@ func main() {
 	fmt.Println("gello world!")
 	
 	// init database
-	db, err := services.DatabaseNew("./data/database.sqlite")
+	db, err := services.DatabaseCreate("./data/database.sqlite")
 	if err != nil {
 		log.Fatalf("Failed to initialise database: %v", err)
 	}
