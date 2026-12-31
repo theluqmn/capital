@@ -81,18 +81,47 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 
 // start startup programs and tasks
 func startOnStartup(db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) error {
-	var err error
-	
 	// purge leftover running status from a previous process
-	_, err = db.Exec("UPDATE programs SET status = 0;")
-	if err != nil {
+	if _, err := db.Exec("UPDATE programs SET status = 0;"); err != nil {
 		return fmt.Errorf("failed to reset program statuses: %w", err)
 	}
 
-	_, err = db.Exec("UPDATE tasks SET status = 0;")
-	if err != nil {
+	if _, err := db.Exec("UPDATE tasks SET status = 0;"); err != nil {
 		return fmt.Errorf("failed to reset task statuses: %w", err)
 	}
+
+	tasks, err := services.TaskGet(db, "")
+	if err != nil {
+		return fmt.Errorf("failed to load tasks for startup: %w", err)
+	}
+
+	programs, err := services.ProgramGet(db, "")
+	if err != nil {
+		return fmt.Errorf("failed to load programs for startup: %w", err)
+	}
+
+	// start the tasks and programs
+	go func() {
+		for _, t := range tasks {
+			if t.Startup == 1 && taskManager != nil {
+				log.Printf("Startup: running task %q (%s)", t.Name, t.Id)
+				if err := taskManager.TaskRun(t.Id); err != nil {
+					log.Printf("Startup: failed to start task %q: %v", t.Id, err)
+				}
+			}
+		}
+
+		for _, p := range programs {
+			if p.Startup == 1 && programManager != nil {
+				log.Printf("Startup: satrtup program %q (%s)", p.Name, p.Id)
+				if err := programManager.ProgramStart(p.Id, taskManager); err != nil {
+					log.Printf("Startup: failed to start program %q: %v", p.Id, err)
+				}
+			}
+		}
+	}()
+
+	return nil
 }
 
 // capital's main function
@@ -123,7 +152,7 @@ func main() {
 		Address: ":0064",
 	}
 	registerRoutes(e, db, programManager, taskManager)
-	startOnStartup(db)
+	startOnStartup(db, programManager, taskManager)
 
 	// start/run the server
 	if err := echoConfig.Start(context.Background(), e); err != nil {
