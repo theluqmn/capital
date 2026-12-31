@@ -80,10 +80,19 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 }
 
 // start startup programs and tasks
-func startOnStartup(db *sql.DB) error {
-	services.ProgramGet(db, "")
+func startOnStartup(db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) error {
+	var err error
 	
-	return nil
+	// purge leftover running status from a previous process
+	_, err = db.Exec("UPDATE programs SET status = 0;")
+	if err != nil {
+		return fmt.Errorf("failed to reset program statuses: %w", err)
+	}
+
+	_, err = db.Exec("UPDATE tasks SET status = 0;")
+	if err != nil {
+		return fmt.Errorf("failed to reset task statuses: %w", err)
+	}
 }
 
 // capital's main function
