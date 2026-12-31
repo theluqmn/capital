@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const connect = () => {
         const proto = location.protocol === "https:" ? "wss:" : "ws:";
-        const ws = new WebSocket(`/capital/api/resources/ws`);
+        const ws = new WebSocket(`${proto}//${location.host}/api/resources/ws`);
         ws.onmessage = (e) => {
             try {
                 const payload = JSON.parse(e.data);
