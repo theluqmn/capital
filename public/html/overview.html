@@ -4,35 +4,124 @@
     <head>
         <title>Capital: Overview</title>
         {{template "_head" .}}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js" defer></script>
+        <script src="/js/overview.js" defer></script>
     </head>
-    
+
     <body
-    class="bg-[rgb(9,9,11)] font-mono">
+    class="flex flex-col gap-4 bg-[rgb(9,9,11)] font-mono min-h-screen lg:h-screen lg:overflow-hidden">
         {{template "_header" .}}
-        
-        <main class="p-4 w-2/3 mx-auto
-        flex flex-col gap-8">
-            <h1 class="text-3xl text-white font-semibold">Your System At A Glance</h1>
 
-            <div class="flex flex-row gap-4">
-                <div class="w-1/3 p-4 flex flex-col
-                bg-[rgb(25,25,25)]">
-                    <p class="text-lg text-white">CPU</p>
-                    <p class="text-2xl text-white">67.57%</p>
+        <div id="overview-config" class="hidden" data-cpu="{{printf "%.2f" .Snapshot.CPUPercent}}" data-mem="{{printf "%.2f" .Snapshot.MemPercent}}" data-disk="{{printf "%.2f" .Snapshot.DiskPercent}}"></div>
+
+        <main class="p-4 w-10/12 mx-auto flex flex-1 min-h-0 flex flex-col gap-4">
+            <section class="shrink-0 flex flex-col gap-1">
+                <h1 class="text-5xl text-white font-semibold">
+                    OVERVIEW
+                </h1>
+
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Monitor real-time resource usage, system info, and programs.
+                </p>
+            </section>
+
+            <section class="shrink-0 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 flex flex-col gap-2
+                bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                    <div class="shrink-0 flex items-center justify-between gap-2">
+                        <p class="font-semibold text-[rgb(100,100,100)]">CPU USAGE</p>
+                        <p id="cpu-pct" class="font-semibold text-white">{{printf "%.2f" .Snapshot.CPUPercent}}%</p>
+                    </div>
+
+                    <div class="h-56 p-2 flex flex-col gap-2
+                    bg-[rgb(14,14,14)] border-2 border-[rgb(50,50,50)] rounded-md">
+                        <canvas id="cpu-canvas"></canvas>
+                    </div>
                 </div>
 
-                <div class="w-1/3 p-4 flex flex-col
-                bg-[rgb(25,25,25)]">
-                    <p class="text-lg text-white">RAM</p>
-                    <p class="text-2xl text-white">67.57%</p>
+                <div class="p-4 flex flex-col gap-2
+                bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                    <div class="shrink-0 flex items-center justify-between gap-2">
+                        <p class="font-semibold text-[rgb(100,100,100)]">MEMORY USAGE</p>
+                        <p id="mem-pct" class="font-semibold text-white">{{printf "%.2f" .Snapshot.MemPercent}}%</p>
+                    </div>
+
+                    <div class="h-56 p-2 flex flex-col gap-2
+                    bg-[rgb(14,14,14)] border-2 border-[rgb(50,50,50)] rounded-md">
+                        <canvas id="mem-canvas"></canvas>
+                    </div>
                 </div>
 
-                <div class="w-1/3 p-4 flex flex-col
-                bg-[rgb(25,25,25)]">
-                    <p class="text-lg text-white">DISK</p>
-                    <p class="text-2xl text-white">67.57%</p>
+                <div class="p-4 flex flex-col gap-2
+                bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                    <div class="shrink-0 flex items-center justify-between gap-2">
+                        <p class="font-semibold text-[rgb(100,100,100)]">DISK USAGE</p>
+                        <p id="disk-pct" class="font-semibold text-white">{{printf "%.2f" .Snapshot.DiskPercent}}%</p>
+                    </div>
+
+                    <div class="h-56 p-2 flex flex-col gap-2
+                    bg-[rgb(14,14,14)] border-2 border-[rgb(50,50,50)] rounded-md">
+                        <canvas id="disk-canvas"></canvas>
+                    </div>
                 </div>
-            </div>
+            </section>
+
+            <section class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-4 gap-4">
+                <div class="min-h-0 p-4 flex flex-col overflow-y-auto
+                bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md">
+                    <div class="pb-2 border-b border-[rgb(50,50,50)]">
+                        <p class="font-semibold text-[rgb(100,100,100)]">SYSTEM INFO</p>
+                    </div>
+
+                    <div class="divide-y divide-[rgb(50,50,50)] text-base mt-2">
+                        <div class="py-2 flex flex-col">
+                            <p class="text-[rgb(130,130,130)] shrink-0">CPU</p>
+                            <p id="spec-cpu-model" class="text-white">{{if .CPUModel}}{{.CPUModel}}{{else}}N/A{{end}}</p>
+                        </div>
+                        <div class="py-2 flex flex-col">
+                            <p class="text-[rgb(130,130,130)] shrink-0">CORES</p>
+                            <p id="spec-cores" class="text-white">{{.PhysicalCores}}P / {{.LogicalCores}}L</p>
+                        </div>
+                        <div class="py-2 flex flex-col">
+                            <p class="text-[rgb(130,130,130)] shrink-0">CLOCK</p>
+                            <p id="spec-clock" class="text-white">{{.Snapshot.CPUFrequency}} Hz</p>
+                        </div>
+                        <div class="py-2 flex flex-col">
+                            <p class="text-[rgb(130,130,130)] shrink-0">ARCHITECTURE</p>
+                            <p id="spec-os" class="text-white">Loading...</p>
+                        </div>
+                        <div class="py-2 flex flex-col">
+                            <p class="text-[rgb(130,130,130)] shrink-0">HOST</p>
+                            <p id="spec-host" class="text-white">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 min-h-0 flex flex-col bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md overflow-hidden">
+                    <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-[rgb(50,50,50)]">
+                        <span class="font-semibold text-[rgb(130,130,130)]">PROGRAMS</span>
+                        <a href="/programs" class="text-[rgb(96,165,250)] hover:underline">MANAGE</a>
+                    </div>
+
+                    <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-[rgb(50,50,50)]">
+                        {{range .Programs}}
+                        <div class="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[rgb(26,26,26)] transition-colors" data-status="{{.Status}}">
+                            <div class="min-w-0">
+                                <p class="font-medium text-white truncate">{{.Name}}</p>
+                                <p class="text-sm text-[rgb(220,220,220)] truncate">{{.Directory}}</p>
+                            </div>
+                            <span class="shrink-0 whitespace-nowrap {{if eq .Status 1}}text-[rgb(49,201,80)]{{else if or (eq .Status -1) (eq .Status 2)}}text-[rgb(239,68,68)]{{else}}text-[rgb(130,130,130)]{{end}}">
+                                {{if eq .Status 1}}Running{{else if or (eq .Status -1) (eq .Status 2)}}Error{{else}}Not Running{{end}}
+                            </span>
+                        </div>
+                        {{else}}
+                        <div class="py-4 px-4 text-[rgb(100,100,100)]">No programs found</div>
+                        {{end}}
+                    </div>
+                </div>
+            </section>
+
+            {{template "_footer" .}}
         </main>
     </body>
 </html>

@@ -30,10 +30,10 @@ func (t *Template) Render(c *echo.Context, w io.Writer, name string, data any) e
 
 // register routes into echo
 func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramManager, taskManager *services.TaskManager) {
-	// handlers
 	webHandler := handlers.WebHandlerCreate(db)
 	taskHandler := handlers.TaskHandlerCreate(db, taskManager)
 	programHandler := handlers.ProgramHandlerCreate(db, programManager, taskManager)
+	resourceHandler := handlers.ResourceHandlerCreate()
 	authenticationHandler := handlers.AuthenticationHandlerCreate(db, webHandler, os.Getenv("COOKIE_SECURE") == "true")
 
 	// redirects
@@ -83,6 +83,10 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	api.DELETE("/tasks/:id", taskHandler.TaskDelete)
 	api.POST("/tasks/:id/run", taskHandler.TaskRun)
 	api.POST("/tasks/:id/stop", taskHandler.TaskStop)
+
+	api.GET("/resources/info", resourceHandler.ResourceInfo)
+	api.GET("/resources/processes", resourceHandler.ResourceProcesses)
+	api.GET("/resources/ws", resourceHandler.ResouceStreamWS)
 }
 
 // start startup programs and tasks

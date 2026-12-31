@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"time"
 
 	"main/services"
 
@@ -34,7 +35,35 @@ func (h *WebHandler) RenderLogin(c *echo.Context, errorMsg string) error {
 func (h *WebHandler) RenderOverview(c *echo.Context) error {
 	log.Printf("[%s] GET /overview", c.RealIP())
 
-	return c.Render(http.StatusOK, "overview", map[string]any{})
+	programs, err := services.ProgramGet(h.db, "")
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+
+	tasks, err := services.TaskGet(h.db, "")
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	}
+
+	cpuInfo, logicalCores, physicalCores := services.ResourceInfoCPU()
+	snapshot, err := services.ResourceSample(150 * time.Millisecond)
+	if err != nil {
+		snapshot = services.ResourceSnapshot{}
+	}
+
+	var cpuModel string
+	if len(cpuInfo) > 0 {
+		cpuModel = cpuInfo[0].ModelName
+	}
+
+	return c.Render(http.StatusOK, "overview", map[string]any{
+		"Programs":      programs,
+		"Tasks":         tasks,
+		"CPUModel":      cpuModel,
+		"LogicalCores":  logicalCores,
+		"PhysicalCores": physicalCores,
+		"Snapshot":      snapshot,
+	})
 }
 
 // /programs

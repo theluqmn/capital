@@ -3,6 +3,7 @@ module main
 go 1.27.3
 
 require (
+	github.com/gorilla/websocket v1.5.3
 	github.com/labstack/echo/v5 v5.5.0
 	github.com/shirou/gopsutil/v4 v4.26.11
 	golang.org/x/crypto v0.62.0
