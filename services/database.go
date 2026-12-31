@@ -32,23 +32,19 @@ func DatabaseNew(path string) (*sql.DB, error) {
 	}
 
 	// create tables
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS resource_monitor (cpu_percent FLOAT, mem_percent FLOAT, disk_percent FLOAT);")
-	if err != nil {
+	if _, err := db.Exec("CREATE TABLE IF NOT EXISTS resource_monitor (cpu_percent FLOAT, mem_percent FLOAT, disk_percent FLOAT);"); err != nil {
+		log.Fatalf("Error creating table: %v", err)
+	}
+	
+	if _, err = db.Exec("CREATE TABLE IF NOT EXISTS admins (username TEXT, password TEXT);"); err != nil {
 		log.Fatalf("Error creating table: %v", err)
 	}
 
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS admins (username TEXT, password TEXT);")
-	if err != nil {
+	if _, err = db.Exec("CREATE TABLE IF NOT EXISTS programs (id TEXT, name TEXT, directory TEXT, task TEXT, command TEXT, startup INT, status INT);"); err != nil {
 		log.Fatalf("Error creating table: %v", err)
 	}
 
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS programs (id TEXT, name TEXT, directory TEXT, task TEXT, command TEXT, startup INT, status INT);")
-	if err != nil {
-		log.Fatalf("Error creating table: %v", err)
-	}
-
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS tasks (id TEXT, name TEXT, directory TEXT, commands TEXT, startup INT, status INT);")
-	if err != nil {
+	if _, err = db.Exec("CREATE TABLE IF NOT EXISTS tasks (id TEXT, name TEXT, directory TEXT, commands TEXT, startup INT, status INT);"); err != nil {
 		log.Fatalf("Error creating table: %v", err)
 	}
 

@@ -45,8 +45,10 @@ func ProgramManagerCreate(db *sql.DB) *ProgramManager {
 
 // create a new program
 func ProgramCreate(db *sql.DB, id string, name string, directory string, task string, command string, startup int) error {
-	_, err := db.Exec("INSERT INTO programs (id, name, directory, task, command, startup, status) VALUES (?,?,?,?,?,?,0);", id, name, directory, task, command, startup)
-	if err != nil {
+	if _, err := db.Exec(
+		"INSERT INTO programs (id, name, directory, task, command, startup, status) VALUES (?,?,?,?,?,?,0);",
+		id, name, directory, task, command, startup,
+	); err != nil {
 		return err
 	}
 
@@ -55,8 +57,10 @@ func ProgramCreate(db *sql.DB, id string, name string, directory string, task st
 
 // edit an existing program
 func ProgramEdit(db *sql.DB, id string, name string, directory string, task string, command string, startup int) error {
-	_, err := db.Exec("UPDATE programs SET name = ?, directory = ?, task = ?, command = ?, startup = ? WHERE id = ?;", name, directory, task, command, startup, id)
-	if err != nil {
+	if _, err := db.Exec(
+		"UPDATE programs SET name = ?, directory = ?, task = ?, command = ?, startup = ? WHERE id = ?;",
+		name, directory, task, command, startup, id,
+	); err != nil {
 		return err
 	}
 
@@ -65,8 +69,10 @@ func ProgramEdit(db *sql.DB, id string, name string, directory string, task stri
 
 // delete a program
 func ProgramDelete(db *sql.DB, id string) error {
-	_, err := db.Exec("DELETE FROM programs WHERE id = ?", id)
-	if err != nil {
+	if _, err := db.Exec(
+		"DELETE FROM programs WHERE id = ?",
+		id,
+	); err != nil {
 		return err
 	}
 
