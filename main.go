@@ -133,16 +133,26 @@ func startOnStartup(db *sql.DB, programManager *services.ProgramManager, taskMan
 // capital's main function
 func main() {
 	fmt.Println("gello world!")
-	
+
+	cliOpts, err := services.ParseCLI(os.Args[1:], os.Stderr)
+	if err != nil {
+		os.Exit(2)
+	}
+
 	// init database
-	db, err := services.DatabaseCreate("./data/database.sqlite")
+	db, err := services.DatabaseCreate(cliOpts.DBPath)
 	if err != nil {
 		log.Fatalf("Failed to initialise database: %v", err)
 	}
 	defer db.Close()
 
+	if handled, code := services.RunCLI(db, cliOpts, os.Stdout, os.Stderr); handled {
+		_ = db.Close()
+		os.Exit(code)
+	}
+
 	// init other stuff
-	renderer := &Template{ templates: template.Must(template.ParseFS(os.DirFS("public"), "html/*.html", "html/*/*.html"))}
+	renderer := &Template{templates: template.Must(template.ParseFS(os.DirFS("public"), "html/*.html", "html/*/*.html"))}
 	programManager := services.ProgramManagerCreate(db)
 	taskManager := services.TaskManagerCreate(db)
 	services.ResourceMonitor(db)
@@ -155,11 +165,13 @@ func main() {
 	e.Pre(middleware.RemoveTrailingSlash())
 	echoConfig := echo.StartConfig{
 		HideBanner: true,
-		HidePort: true,
-		Address: ":0064",
+		HidePort:   true,
+		Address:    ":0064",
 	}
 	registerRoutes(e, db, programManager, taskManager)
-	startOnStartup(db, programManager, taskManager)
+	if err := startOnStartup(db, programManager, taskManager); err != nil {
+		log.Printf("Startup warning: %v", err)
+	}
 
 	// start/run the server
 	if err := echoConfig.Start(context.Background(), e); err != nil {

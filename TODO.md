@@ -14,7 +14,7 @@ Phase 2: preparing to run on the VPS
 - [x] task management
 - [x] program management
 - [x] run startup programs and tasks
-- [ ] authentication
+- [x] authentication
 - [ ] settings
 
 Far-fetched (for now)

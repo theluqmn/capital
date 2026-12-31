@@ -3,3 +3,4 @@ go.sum
 /tmp
 /data
 .air.toml
+*.exe

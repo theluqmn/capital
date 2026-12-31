@@ -52,14 +52,14 @@ func AdminCreate(db *sql.DB, username string, password string) error {
 	return nil
 }
 
-// count existing admin accounts
-// func AdminCount(db *sql.DB) (int, error) {
-// 	var count int
-// 	if err := db.QueryRow("SELECT COUNT(*) FROM admins;").Scan(&count); err != nil {
-// 		return 0, fmt.Errorf("Error counting admins: %w", err)
-// 	}
-// 	return count, nil
-// }
+// get amount of existing admins
+func AdminCount(db *sql.DB) (int, error) {
+	var count int
+	if err := db.QueryRow("SELECT COUNT(*) FROM admins;").Scan(&count); err != nil {
+		return 0, fmt.Errorf("Error counting admins: %w", err)
+	}
+	return count, nil
+}
 
 // verify username and password
 func AdminAuthenticate(db *sql.DB, username string, password string) (string, error) {
