@@ -1,0 +1,42 @@
+{{define "settings"}}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Capital: Settings</title>
+        {{template "_head" .}}
+    </head>
+
+    <body
+    class="flex flex-col gap-4 bg-[rgb(9,9,11)] font-mono min-h-screen">
+        {{template "_header" .}}
+
+        <main class="p-4 w-10/12 mx-auto flex-1 flex flex-col gap-8">
+            <section class="flex flex-col gap-1">
+                <h1 class="text-5xl text-white font-semibold">
+                    SETTINGS
+                </h1>
+
+                <p class="text-2xl text-[rgb(200,200,200)] font-medium">
+                    Customise Capital your way.
+                </p>
+            </section>
+
+            <section class="p-4 bg-[rgb(20,20,20)] border-2 border-[rgb(50,50,50)] rounded-md flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                    <p class="text-base font-semibold text-white">SESSION</p>
+                    <p class="text-sm text-[rgb(100,100,100)]">Sign out of your current admin session on this device.</p>
+                </div>
+
+                <form action="/logout" method="POST" class="shrink-0">
+                    <button type="submit" class="w-32 p-1.5 duration-300 cursor-pointer text-white text-center font-medium text-lg
+                    bg-[rgb(80,0,0)] hover:bg-[rgb(110,0,0)] border-2 border-[rgb(255,31,31)] rounded-md">
+                        LOGOUT
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        {{template "_footer" .}}
+    </body>
+</html>
+{{end}}

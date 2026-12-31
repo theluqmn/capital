@@ -66,6 +66,12 @@ func (h *WebHandler) RenderOverview(c *echo.Context) error {
 	})
 }
 
+// /settings
+func (h *WebHandler) RenderSettings(c *echo.Context) error {
+	log.Printf("[%s] GET /settings", c.RealIP())
+	return c.Render(http.StatusOK, "settings", map[string]any{})
+}
+
 // /programs
 func (h *WebHandler) RenderPrograms(c *echo.Context) error {
 	log.Printf("[%s] GET /programs", c.RealIP())

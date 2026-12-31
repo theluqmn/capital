@@ -56,6 +56,7 @@ func registerRoutes(e *echo.Echo, db *sql.DB, programManager *services.ProgramMa
 	// protected HTML routes
 	dash := e.Group("", authenticationHandler.RequireAuthentication)
 	dash.GET("/overview", webHandler.RenderOverview)
+	dash.GET("/settings", webHandler.RenderSettings)
 
 	dash.GET("/programs", webHandler.RenderPrograms)
 	dash.GET("/programs/create", webHandler.RenderProgramsCreate)
