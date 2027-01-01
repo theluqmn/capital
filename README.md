@@ -25,14 +25,18 @@ Below are the deployment instructions for Capital.
 
 ### The Easy Way
 
+This is the one you want to follow if you just want to try it out.
+
 1. Clone the repository.
 2. Run `go mod tidy` to install all necessary packages.
 3. Run `go build .` to build an executable
-4. Build a `/data` subdirectory (for the SQLite databases)
+4. Create a `/data` subdirectory (for the SQLite databases)
 4. Run `./main -admin-create -username {username} -password {password}`, which creates the initial admin account.
-5. Run `./main` - this will run Capital and the dashboard is now accessible at port `localhost:64/capital/` by default.
+5. Run `./main` (or `./main.exe`, whatever your OS format is) - this will run Capital and the dashboard is now accessible at port `localhost:64/capital/` by default.
 
 ### The Real Way (Linux)
+
+Follow these steps if you actually want to run Capital on your Linux system (VPS, whatever).
 
 1. Follow steps on the The Easy Way
 2. Run `chmod +x {your pwd}/main` to create the executable
@@ -71,4 +75,6 @@ Optionally, you can use Caddy to do reverse proxy to port 64 so that you can hav
 
 ## Notes
 
-My first Hack Club ship since forever, my first project after finishing high school!
+- My first Hack Club ship since forever, my first project after finishing high school!
+- I learned a lot of new things in this project, as well as faced some difficulties because of the transition to Echo v5.
+- This project is licensed under the [GNU GPL 2.0 License](raw.githubusercontent.com/theluqmn/capital/refs/heads/main/LICENSE).
